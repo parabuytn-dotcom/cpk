@@ -1,9 +1,10 @@
 // Vérifie le contenu de tous les devoirs : npm run check
 import { exams, allLessons, lessonSteps } from '../src/content/catalog.js';
+import { runCheck, compile } from '../src/code/micropy.js';
 
 const errors = [];
 const err = (where, msg) => errors.push(`${where} : ${msg}`);
-const KINDS = ['learn', 'model', 'qcm', 'tf', 'order', 'pairs', 'sort', 'labels', 'calc', 'fill', 'flash'];
+const KINDS = ['learn', 'model', 'qcm', 'tf', 'order', 'pairs', 'sort', 'labels', 'calc', 'fill', 'flash', 'explain', 'code'];
 
 for (const exam of exams.filter((e) => e.data)) {
   const d = exam.data, ids = new Set();
@@ -31,6 +32,17 @@ for (const exam of exams.filter((e) => e.data)) {
       if (s.t === 'pairs' && (!Array.isArray(s.pairs) || s.pairs.some((p) => !Array.isArray(p) || p.length !== 2))) err(ws, 'paires invalides');
       if (s.t === 'sort' && (!s.groups || s.items.some(([, g]) => !s.groups[g]))) err(ws, 'tri : groupe inconnu');
       if (s.t === 'fill' && (typeof s.q !== 'string' || !s.q.includes('___') || !Array.isArray(s.a) || !s.a.length || s.a.some((x) => typeof x !== 'string' || !x.trim()))) err(ws, 'texte à trous : « ___ » ou réponses manquants');
+      if (s.t === 'explain') { if (!Array.isArray(s.lines) || !s.lines.length) err(ws, 'explication : lignes manquantes'); }
+      if (s.t === 'code') {
+        if (typeof s.start !== 'string' || typeof s.solution !== 'string' || typeof s.test !== 'function') err(ws, 'code : start, solution ou test manquant');
+        else {
+          const sol = runCheck(s, s.solution);
+          if (!sol.ok) err(ws, `la solution ne passe pas sa propre vérification : ${sol.error ? sol.error.message : sol.msg}`);
+          try { compile(s.start); } catch (e) { err(ws, `le code de départ ne compile pas : ${e.message}`); }
+          if (runCheck(s, s.start).ok) err(ws, 'le code de départ réussit déjà l\'exercice');
+        }
+      }
+      for (const field of ['code']) if (s.t !== 'code' && typeof s[field] === 'string') { try { compile(s[field]); } catch (e) { if (!/il manque les deux-points/.test(e.message)) err(ws, `exemple de code invalide : ${e.message}`); } }
       if (s.t === 'flash' && (!s.front || !s.back)) err(ws, 'carte mémo : recto ou verso manquant');
       if (s.t === 'calc' && (!Array.isArray(s.a) || s.a.length !== 2 || !Number.isFinite(s.a[0] * 10 ** s.a[1]) || !Array.isArray(s.steps))) err(ws, 'calcul : réponse [mantisse, exposant] ou correction invalide');
     }

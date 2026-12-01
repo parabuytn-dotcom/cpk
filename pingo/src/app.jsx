@@ -5,6 +5,7 @@ import { Welcome, Signup, Login } from './screens/Auth.jsx';
 import { Home, Exams, Path, Leaderboard, Profile, AvatarEdit, BottomNav } from './screens/Main.jsx';
 import { Lesson } from './screens/Lesson.jsx';
 import { Viewer3D } from './screens/Viewer3D.jsx';
+import { CodeLab } from './screens/CodeLab.jsx';
 import { LevelUp } from './components/LevelUp.jsx';
 import { Notifs } from './screens/Notifs.jsx';
 import { PlayerProfile, Inbox, Chat } from './screens/Social.jsx';
@@ -42,6 +43,7 @@ export function App() {
     case 'inbox': screen = <Inbox />; break;
     case 'chat': screen = <Chat id={b} key={key} />; nav = false; break;
     case 'avatar': screen = <AvatarEdit />; nav = false; break;
+    case 'code': screen = <CodeLab />; nav = false; break;
     case '3d': screen = <Viewer3D model={b} onClose={() => back('')} />; nav = false; break;
     case 'signup': case 'login': go('', true); return null;
     default: screen = <Home />;

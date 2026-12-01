@@ -118,6 +118,11 @@ export function Home() {
         <span><b>Labo 3D</b><small>Microbes, molécules, états de la matière</small></span>
         <Icon name="play" />
       </button>
+      <button type="button" class="lab-banner code" onClick={() => go('code')}>
+        <span class="lab-orb"><Icon name="cpu" size={34} stroke={1.8} /></span>
+        <span><b>Labo de code</b><small>Écris du MicroPython et teste-le sur une carte ESP32 virtuelle</small></span>
+        <Icon name="play" />
+      </button>
 
       <Coach id="tour-home" text={`Bienvenue ${p.name || ''} ! Choisis une matière, puis ton devoir. Pour l'instant, la SVT est prête. Chaque leçon te rapporte des XP pour le classement !`} />
     </div>
@@ -211,7 +216,7 @@ export function Path({ examId }) {
         </section>
       ))}
       <div class="path-end"><Penguin mood="happy" size={90} /><p>Termine le grand défi pour être prêt(e) le jour J !</p></div>
-      {exam.data.lab !== null && <button type="button" class="fab" onClick={() => go('3d/' + (exam.data.lab || 'virus'))} aria-label="Labo 3D"><Icon name="cube" size={26} /></button>}
+      {exam.data.lab !== null && <button type="button" class="fab" onClick={() => go(exam.data.lab === 'code' ? 'code' : '3d/' + (exam.data.lab || 'virus'))} aria-label={exam.data.lab === 'code' ? 'Labo de code' : 'Labo 3D'}><Icon name={exam.data.lab === 'code' ? 'cpu' : 'cube'} size={26} /></button>}
       <Sheet open={!!sel} onClose={() => setOpen(null)}>
         {sel && (
           <div class="lesson-sheet" style={{ '--c': sel.unit.color, '--cd': sel.unit.dark }}>

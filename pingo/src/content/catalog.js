@@ -1,6 +1,7 @@
 import * as svtDc1 from './svt-dc1.js';
 import * as pcDc1 from './pc-dc1.js';
 import * as frDc1 from './fr-dc1.js';
+import * as infoDs1 from './info-ds1.js';
 
 export const subjects = [
   { id: 'svt', name: 'SVT', icon: 'leaf', color: '#1FBF75', dark: '#139A5C' },
@@ -19,6 +20,7 @@ export const exams = [
   { id: 'pc-ds1', subject: 'physique', name: 'Devoir de synthèse 1', short: 'DS1', soon: true },
   { id: 'fr-dc1', subject: 'francais', name: 'Devoir de contrôle 1', short: 'DC1', chapters: 'Langue : subordonnées de temps · imparfait et passé simple', data: frDc1 },
   { id: 'fr-ds1', subject: 'francais', name: 'Devoir de synthèse 1', short: 'DS1', soon: true },
+  { id: 'info-ds1', subject: 'info', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'ESP32 et MicroPython : LED, boucles, bouton, conditions', data: infoDs1 },
   { id: 'svt-ds1', subject: 'svt', name: 'Devoir de synthèse 1', short: 'DS1', soon: true },
   { id: 'svt-dc2', subject: 'svt', name: 'Devoir de contrôle 2', short: 'DC2', soon: true },
   { id: 'svt-ds2', subject: 'svt', name: 'Devoir de synthèse 2', short: 'DS2', soon: true }
