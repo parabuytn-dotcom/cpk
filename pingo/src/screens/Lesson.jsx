@@ -8,14 +8,17 @@ import { go, back } from '../router.js';
 import { sfx } from '../sfx.js';
 import { Viewer3D } from './Viewer3D.jsx';
 import { MODELS } from '../three/meta.js';
+import { CodePlayground, CodeView, ErrorBox } from '../components/Code.jsx';
+import { runCheck } from '../code/micropy.js';
 
-const SCORED = ['qcm', 'tf', 'order', 'pairs', 'sort', 'labels', 'calc', 'fill'];
+const SCORED = ['qcm', 'tf', 'order', 'pairs', 'sort', 'labels', 'calc', 'fill', 'code'];
 const normTxt = (x) => String(x || '').toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ').replace(/\s*'\s*/g, "'").trim();
 const noAccent = (x) => normTxt(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const SUP = (n) => String(n).replace(/-/g, '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 export const fmtSci = ([m, e]) => (e >= -2 && e <= 3 ? String(+(m * 10 ** e).toPrecision(6)) : `${m} × 10${SUP(e)}`).replace('.', ',');
 const calcValue = (v) => { if (!v) return NaN; const m = parseFloat(String(v.m).replace(',', '.').replace(/\s/g, '')); const e = parseInt(v.e || '0', 10) || 0; return m * 10 ** (v.neg ? -e : e); };
-const AUTO = ['pairs', 'sort', 'labels'];
+const AUTO = ['pairs', 'sort', 'labels', 'code'];
+const codeNorm = (x) => String(x || '').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim();
 const PRAISE = ['Bravo !', 'Parfait !', 'Excellent !', 'Trop fort !', 'Exact !', 'Bien joué !'];
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -49,7 +52,8 @@ function Qcm({ step, value, setValue, fb }) {
     <div class="step">
       <span class="step-kind">Choisis la bonne réponse</span>
       <h2 class="step-title">{step.q}</h2>
-      <div class="opts">
+      {step.code && <CodeView code={step.code} />}
+      <div class={'opts' + (step.mono ? ' mono' : '')}>
         {opts.map((o, i) => {
           let cls = value === o ? ' sel' : '';
           if (fb) cls = o === step.a[0] ? ' good' : (value === o ? ' badc' : ' dim');
@@ -64,7 +68,7 @@ function Tf({ step, value, setValue, fb }) {
   return (
     <div class="step">
       <span class="step-kind">Vrai ou faux ?</span>
-      <div class="tf-card"><p>{step.q}</p></div>
+      <div class="tf-card"><p>{step.q}</p>{step.code && <CodeView code={step.code} />}</div>
       <div class="tf-row">
         {[true, false].map((v) => {
           let cls = value === v ? ' sel' : '';
@@ -83,14 +87,14 @@ function Order({ step, value, setValue, fb }) {
     <div class="step">
       <span class="step-kind">Remets dans l'ordre</span>
       <h2 class="step-title">{step.q}</h2>
-      <div class="order-slots">
+      <div class={'order-slots' + (step.mono ? ' mono' : '')}>
         {step.items.map((_, i) => {
           const it = chosen[i];
           const cls = fb ? (it === step.items[i] ? ' good' : ' badc') : '';
           return <button type="button" class={'slot' + (it ? ' full' : '') + cls} disabled={!it || !!fb} onClick={() => { sfx.tap(); setValue(chosen.filter((x) => x !== it)); }}><span class="slot-n">{i + 1}</span>{it || ''}</button>;
         })}
       </div>
-      {!fb && <div class="pool">{pool.filter((x) => !chosen.includes(x)).map((x) => <button type="button" class="chip-btn" onClick={() => { sfx.tap(); setValue([...chosen, x]); }}>{x}</button>)}</div>}
+      {!fb && <div class={'pool' + (step.mono ? ' mono' : '')}>{pool.filter((x) => !chosen.includes(x)).map((x) => <button type="button" class="chip-btn" onClick={() => { sfx.tap(); setValue([...chosen, x]); }}>{x}</button>)}</div>}
       {fb && !fb.ok && <ol class="correct-list">{step.items.map((x) => <li>{x}</li>)}</ol>}
     </div>
   );
@@ -102,10 +106,10 @@ function Fill({ step, value, setValue, fb }) {
     <div class="step">
       <span class="step-kind">Écris la bonne forme</span>
       {step.hint && <p class="fill-hint">{step.hint}</p>}
-      <p class="fill-q">{parts[0]}<span class={'fill-blank' + (fb ? (fb.ok ? ' good' : ' badc') : '')}>{value || '…'}</span>{parts[1]}</p>
+      <p class={'fill-q' + (step.code ? ' mono' : '')}>{parts[0]}<span class={'fill-blank' + (fb ? (fb.ok ? ' good' : ' badc') : '')}>{value || '…'}</span>{parts[1]}</p>
       <input class={'field fill-in' + (fb ? (fb.ok ? ' good' : ' badc') : '')} value={value || ''} disabled={!!fb} autoFocus autoCapitalize="none" autoCorrect="off" spellcheck={false}
         placeholder="Tape ta réponse" onInput={(e) => setValue(e.currentTarget.value)} aria-label="Ta réponse" />
-      {!fb && <div class="accents">{['é', 'è', 'ê', 'â', 'î', 'û', 'ç', 'ï'].map((c) => <button type="button" onClick={() => setValue((value || '') + c)}>{c}</button>)}</div>}
+      {!fb && <div class="accents">{(step.code ? [':', '(', ')', '.', '=', '_', '"'] : ['é', 'è', 'ê', 'â', 'î', 'û', 'ç', 'ï']).map((c) => <button type="button" onClick={() => setValue((value || '') + c)}>{c}</button>)}</div>}
     </div>
   );
 }
@@ -122,6 +126,66 @@ function Flash({ step }) {
         </span>
       </button>
       <p class="muted center small">{open ? 'Redis-le dans ta tête, puis continue.' : 'Essaie de répondre de tête avant de retourner la carte.'}</p>
+    </div>
+  );
+}
+
+function Explain({ step }) {
+  const [sel, setSel] = useState(0);
+  const [seen, setSeen] = useState(() => new Set([0]));
+  const pick = (i) => { sfx.tap(); setSel(i); setSeen((x) => new Set([...x, i])); };
+  const [line, text] = step.lines[sel];
+  return (
+    <div class="step">
+      <span class="step-kind">Ligne par ligne · touche chaque ligne</span>
+      <h2 class="step-title">{step.title}</h2>
+      {step.html && <div class="prose" dangerouslySetInnerHTML={{ __html: step.html }} />}
+      <div class="xp-code" role="list">
+        {step.lines.map(([l], i) => (
+          <button type="button" role="listitem" class={'xp-line' + (i === sel ? ' on' : '') + (seen.has(i) ? ' seen' : '')} onClick={() => pick(i)}>
+            <span class="xp-n">{i + 1}</span><CodeView code={l} />
+          </button>
+        ))}
+      </div>
+      <div class="xp-bubble pop" key={sel}>
+        <span class="xp-tag">Ligne {sel + 1}</span>
+        <CodeView code={line} />
+        <p dangerouslySetInnerHTML={{ __html: text }} />
+        <div class="row-btns">
+          {sel > 0 && <button type="button" class="btn ghost sm" onClick={() => pick(sel - 1)}>‹ Précédente</button>}
+          {sel < step.lines.length - 1 && <button type="button" class="btn primary sm" onClick={() => pick(sel + 1)}>Ligne suivante ›</button>}
+        </div>
+      </div>
+      <p class="muted center small">{seen.size}/{step.lines.length} lignes vues</p>
+    </div>
+  );
+}
+
+function CodeStep({ step, onComplete, fb }) {
+  const [code, setCode] = useState(step.start);
+  const [tries, setTries] = useState(0);
+  const [res, setRes] = useState(null);
+  const verify = () => {
+    const r = runCheck(step, code);
+    setRes(r);
+    if (r.ok) onComplete(true);
+    else { sfx.bad(); setTries((t) => t + 1); }
+  };
+  const solution = () => { setCode(step.solution); setRes(null); onComplete(false); };
+  return (
+    <div class="step">
+      <span class="step-kind">À toi de coder</span>
+      <h2 class="step-title">{step.title}</h2>
+      {step.html && <div class="prose" dangerouslySetInnerHTML={{ __html: step.html }} />}
+      <CodePlayground code={code} setCode={(v) => { setCode(v); setRes(null); }}>
+        {!fb && <button type="button" class="btn primary" onClick={verify}><Icon name="check" size={18} stroke={3} />Vérifier</button>}
+      </CodePlayground>
+      {res && !res.ok && !fb && (
+        res.error ? <ErrorBox error={res.error} /> : <div class="code-err pop"><b>Pas encore…</b><p>{res.msg}</p></div>
+      )}
+      {!fb && tries >= 1 && step.hint && <p class="note"><b>Indice :</b> {step.hint}</p>}
+      {!fb && tries >= 2 && <button type="button" class="btn ghost-bad wide" onClick={solution}>Voir la solution</button>}
+      {fb && !fb.ok && <div class="sol"><b>Une solution :</b><CodeView code={step.solution} /></div>}
     </div>
   );
 }
@@ -264,6 +328,10 @@ export function Lesson({ examId, lessonId }) {
   const check = () => {
     if (step.t === 'qcm') return feedback(value === step.a[0]);
     if (step.t === 'tf') return feedback(value === step.ok);
+    if (step.t === 'fill' && step.code) {
+      const v = codeNorm(value), ok = step.a.some((a) => codeNorm(a) === v);
+      return feedback(ok, !ok && step.a.some((a) => codeNorm(a).toLowerCase() === v.toLowerCase()) ? 'case' : null);
+    }
     if (step.t === 'fill') {
       const v = normTxt(value), ok = step.a.some((a) => normTxt(a) === v);
       const near = !ok && step.a.some((a) => noAccent(a) === noAccent(value));
@@ -300,6 +368,8 @@ export function Lesson({ examId, lessonId }) {
   else if (step.t === 'calc') body = <Calc {...common} />;
   else if (step.t === 'fill') body = <Fill {...common} />;
   else if (step.t === 'flash') body = <Flash {...common} key={step.key} />;
+  else if (step.t === 'explain') body = <Explain {...common} key={step.key} />;
+  else if (step.t === 'code') body = <CodeStep {...common} key={step.key} />;
 
   return (
     <div class="lesson">
@@ -319,7 +389,7 @@ export function Lesson({ examId, lessonId }) {
               {!fb.ok && step.t === 'qcm' && <p>Bonne réponse : <b>{step.a[0]}</b></p>}
               {!fb.ok && step.t === 'tf' && <p>C'était <b>{step.ok ? 'VRAI' : 'FAUX'}</b>.</p>}
               {!fb.ok && step.t === 'calc' && <p>Bonne réponse : <b>{fmtSci(step.a)} {step.unit}</b></p>}
-              {!fb.ok && step.t === 'fill' && <p>{fb.note === 'accent' ? 'Presque ! Attention à l\'accent : ' : 'Bonne réponse : '}<b>{step.a[0]}</b></p>}
+              {!fb.ok && step.t === 'fill' && <p>{fb.note === 'accent' ? 'Presque ! Attention à l\'accent : ' : fb.note === 'case' ? 'Presque ! Python fait la différence entre majuscules et minuscules : ' : 'Bonne réponse : '}<b>{step.a[0]}</b></p>}
               {step.e && <p>{step.e}</p>}
               {!fb.ok && !auto && !step.retry && <p class="small">Cette question reviendra à la fin.</p>}
             </div>
@@ -328,7 +398,7 @@ export function Lesson({ examId, lessonId }) {
         {fb || !scored ? (
           <Btn kind={fb ? (fb.ok ? 'ok' : 'bad') : 'primary'} class="wide" onClick={next}>{idx + 1 < queue.length ? 'Continuer' : 'Terminer'}</Btn>
         ) : auto ? (
-          <Btn kind="primary" class="wide" disabled>Termine l'exercice</Btn>
+          <Btn kind="primary" class="wide" disabled>{step.t === 'code' ? 'Écris ton code, puis appuie sur Vérifier' : 'Termine l\'exercice'}</Btn>
         ) : (
           <Btn kind="primary" class="wide" disabled={!ready} onClick={check}>Vérifier</Btn>
         )}
