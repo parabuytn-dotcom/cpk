@@ -18,6 +18,7 @@ function TopStats({ p }) {
     <div class="top-stats">
       <span class="stat-chip flame" title="Série de jours"><Icon name="flame" size={18} />{p.streak || 0}</span>
       <span class="stat-chip bolt" title="XP"><Icon name="bolt" size={18} />{p.xp || 0}</span>
+      <button type="button" class="stat-chip gem" title="Gemmes : ouvrir la boutique" onClick={() => go('shop')}><Icon name="gem" size={18} />{p.gems || 0}</button>
     </div>
   );
 }
@@ -325,8 +326,11 @@ export function Profile() {
         <div class="st bolt"><Icon name="bolt" size={26} /><b>{p.xp || 0}</b><small>XP au total</small></div>
         <div class="st trophy"><Icon name="trophy" size={26} /><b>{s.rank ? '#' + s.rank : '–'}</b><small>au classement</small></div>
         <div class="st check"><Icon name="check" size={26} /><b>{done}</b><small>leçons finies</small></div>
+        <button type="button" class="st gem" onClick={() => go('shop')}><Icon name="gem" size={26} /><b>{p.gems || 0}</b><small>gemmes</small></button>
+        <button type="button" class="st snow" onClick={() => go('shop')}><Icon name="snow" size={26} /><b>{p.freezes || 0}/3</b><small>gels de série</small></button>
       </div>
       <div class="menu">
+        <button type="button" onClick={() => go('shop')}><Icon name="bag" />Boutique<span class="menu-gem"><Icon name="gem" size={14} />{p.gems || 0}</span></button>
         <button type="button" onClick={() => go('avatar')}><Icon name="user" />Modifier mon avatar et mon nom</button>
         <button type="button" onClick={() => go('notifs')}><Icon name="bell" />Notifications{s.notifs.unread > 0 && <span class="menu-badge">{s.notifs.unread}</span>}</button>
         <button type="button" onClick={share}><Icon name="share" />{copied ? 'Lien copié !' : 'Inviter mes potes'}</button>
@@ -352,11 +356,13 @@ export function AvatarEdit() {
   const [name, setName] = useState(p.name || '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [shop, setShop] = useState(null);
+  useEffect(() => { api.shop(s.token).then((r) => r.items && setShop(r.items.filter((i) => !i.consumable))).catch(() => {}); }, []);
   const save = async () => {
     setBusy(true); setErr('');
     try {
       const r = await api.update(s.token, name.trim(), av);
-      if (r.error) setErr(r.error === 'bad_name' ? 'Ton prénom doit faire entre 2 et 24 caractères.' : 'Impossible d\'enregistrer.');
+      if (r.error) setErr(r.error === 'bad_name' ? 'Ton prénom doit faire entre 2 et 24 caractères.' : r.error === 'not_owned' ? 'Cet objet n\'est pas encore à toi : achète-le dans la boutique.' : 'Impossible d\'enregistrer.');
       else { setState({ player: r.player }); sfx.ok(); confetti(); back('me'); }
     } catch { setErr('Pas de connexion internet.'); }
     setBusy(false);
@@ -366,8 +372,8 @@ export function AvatarEdit() {
       <header class="page-head"><button type="button" class="icon-btn" onClick={() => back('me')} aria-label="Retour"><Icon name="back" /></button><h1>Mon avatar</h1><span class="icon-btn ghost" /></header>
       <input class="field center" value={name} maxLength={24} onInput={(e) => setName(e.currentTarget.value)} aria-label="Ton prénom" />
       <PhotoCard />
-      <AvatarBuilder value={av} onChange={setAv} level={levelInfo(p.xp).level} />
-      <p class="muted center small">Gagne des niveaux pour débloquer de nouveaux accessoires !</p>
+      <AvatarBuilder value={av} onChange={setAv} level={levelInfo(p.xp).level} shop={shop} onShop={() => go('shop')} />
+      <p class="muted center small">Gagne des niveaux pour débloquer des accessoires, et des gemmes pour la <a href="#/shop">boutique</a> !</p>
       {err && <p class="err">{err}</p>}
       <div class="auth-foot"><Btn kind="primary" class="wide" disabled={busy} onClick={save}>{busy ? 'Enregistrement…' : 'Enregistrer'}</Btn></div>
     </div>
