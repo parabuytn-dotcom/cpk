@@ -107,7 +107,7 @@ export function Home() {
               onClick={() => { sfx.tap(); go('s/' + sub.id); }}>
               <span class="subject-ic"><Icon name={sub.icon} size={30} /></span>
               <b>{sub.name}</b>
-              <small>{n ? `${n} devoir prêt` : 'Bientôt'}</small>
+              <small>{n ? `${n} devoir${n > 1 ? 's' : ''} prêt${n > 1 ? 's' : ''}` : 'Bientôt'}</small>
             </button>
           );
         })}
@@ -228,7 +228,7 @@ export function Path({ examId }) {
             {st.open ? (
               <Btn kind="primary" class="wide" onClick={() => { setOpen(null); go(`l/${exam.id}/${sel.id}`); }}>{st.done ? 'Refaire' : 'Commencer'} {!st.done && <span class="xp-hint">+XP</span>}</Btn>
             ) : (
-              <p class="locked-msg"><Icon name="lock" size={16} />{sel.final ? 'Termine les deux défis pour débloquer le grand défi.' : 'Termine la leçon précédente pour débloquer celle-ci.'}</p>
+              <p class="locked-msg"><Icon name="lock" size={16} />{sel.final ? 'Termine tous les défis des chapitres pour débloquer le grand défi.' : 'Termine la leçon précédente pour débloquer celle-ci.'}</p>
             )}
           </div>
         )}
