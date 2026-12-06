@@ -7,6 +7,8 @@ import { recordResult, useStore, markSeen } from '../store.js';
 import { go, back } from '../router.js';
 import { sfx } from '../sfx.js';
 import { Viewer3D } from './Viewer3D.jsx';
+import { Meca3D } from './Meca3D.jsx';
+import { MECA_META } from '../three/mecaMeta.js';
 import { MODELS } from '../three/meta.js';
 import { CodePlayground, CodeView, ErrorBox } from '../components/Code.jsx';
 import { runCheck } from '../code/micropy.js';
@@ -40,6 +42,13 @@ function Learn({ step, openModel }) {
         <button type="button" class="model-card" onClick={() => openModel(step.model)}>
           <span class="model-orb"><Icon name="cube" size={44} stroke={1.8} /></span>
           <span><b>Ouvrir le labo 3D</b><small>{MODELS.find((m) => m.id === step.model).full} · plein écran</small></span>
+          <Icon name="play" />
+        </button>
+      )}
+      {step.t === 'meca' && (
+        <button type="button" class="model-card meca" onClick={() => openModel({ meca: step.model, start: step.start })}>
+          <span class="model-orb"><Icon name="cube" size={44} stroke={1.8} /></span>
+          <span><b>{step.cta || 'Ouvrir l\'atelier 3D'}</b><small>{MECA_META.find((m) => m.id === step.model).full} · {step.start === 'demontage' ? 'démontage pas à pas' : step.start === 'montage' ? 'montage pas à pas' : step.start === 'use' ? 'fonctionnement animé' : 'éclaté, démontage, fonctionnement'}</small></span>
           <Icon name="play" />
         </button>
       )}
@@ -287,10 +296,10 @@ function Sort({ step, onComplete, fb }) {
 function Labels({ step, onComplete }) {
   return (
     <div class="step">
-      <span class="step-kind">Légende le schéma</span>
+      <span class="step-kind">{step.kind || 'Légende le schéma'}</span>
       <h2 class="step-title">{step.q}</h2>
-      <p class="muted">Touche un mot, puis le <b>?</b> qui correspond.</p>
-      <WidgetHost name={step.w} opts={{ quiz: true, onDone: (m) => onComplete(m <= 1), onHit: (ok) => (ok ? sfx.ok() : sfx.bad()) }} />
+      <p class="muted" dangerouslySetInnerHTML={{ __html: step.hint || 'Touche un mot, puis le <b>?</b> qui correspond.' }} />
+      <WidgetHost name={step.w} opts={{ ...step.wo, quiz: true, onDone: (m) => onComplete(m <= (step.tol ?? 1)), onHit: (ok) => (ok ? sfx.ok() : sfx.bad()) }} />
     </div>
   );
 }
@@ -383,7 +392,7 @@ export function Lesson({ examId, lessonId }) {
   const ready = step.t === 'fill' ? normTxt(value).length > 0 : step.t === 'calc' ? !Number.isNaN(calcValue(value)) : step.t === 'qcm' || step.t === 'tf' ? value !== null : step.t === 'qcm2' ? !!(value && value.length) : step.t === 'order' ? value && value.length === step.items.length : false;
   let body;
   const common = { step, value, setValue, fb, onComplete: feedback, openModel: setViewer };
-  if (step.t === 'learn' || step.t === 'model') body = <Learn {...common} />;
+  if (step.t === 'learn' || step.t === 'model' || step.t === 'meca') body = <Learn {...common} />;
   else if (step.t === 'qcm') body = <Qcm {...common} />;
   else if (step.t === 'qcm2') body = <Qcm2 {...common} />;
   else if (step.t === 'story') body = <StoryStep {...common} key={step.key} done={value === 'done'} onEnd={() => setValue('done')} />;
@@ -446,7 +455,7 @@ export function Lesson({ examId, lessonId }) {
         <Btn kind="primary" class="wide" onClick={() => setQuit(false)}>Continuer la leçon</Btn>
         <Btn kind="ghost-bad" class="wide" onClick={exit}>Quitter</Btn>
       </Sheet>
-      {viewer && <Viewer3D model={viewer} lockModel onClose={() => setViewer(null)} />}
+      {viewer && (viewer.meca ? <Meca3D model={viewer.meca} start={viewer.start} lockModel onClose={() => setViewer(null)} /> : <Viewer3D model={viewer} lockModel onClose={() => setViewer(null)} />)}
     </div>
   );
 }

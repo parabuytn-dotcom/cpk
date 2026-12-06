@@ -3,6 +3,7 @@ import * as pcDc1 from './pc-dc1.js';
 import * as frDc1 from './fr-dc1.js';
 import * as infoDs1 from './info-ds1.js';
 import * as svtDs1 from './svt-ds1.js';
+import * as technoDs1 from './techno-ds1.js';
 
 export const subjects = [
   { id: 'svt', name: 'SVT', icon: 'leaf', color: '#1FBF75', dark: '#139A5C' },
@@ -12,7 +13,8 @@ export const subjects = [
   { id: 'arabe', name: 'Arabe', icon: 'pen', color: '#14B8C4', dark: '#0E939D' },
   { id: 'anglais', name: 'Anglais', icon: 'chat', color: '#FF8A1F', dark: '#E06D00' },
   { id: 'histgeo', name: 'Histoire-Géo', icon: 'globe', color: '#A0613A', dark: '#7E4A2A' },
-  { id: 'info', name: 'Informatique', icon: 'cpu', color: '#3F4A6B', dark: '#2A3350' }
+  { id: 'info', name: 'Informatique', icon: 'cpu', color: '#3F4A6B', dark: '#2A3350' },
+  { id: 'techno', name: 'Technologie', icon: 'gear', color: '#E8590C', dark: '#B8450A' }
 ];
 
 export const exams = [
@@ -23,6 +25,7 @@ export const exams = [
   { id: 'fr-ds1', subject: 'francais', name: 'Devoir de synthèse 1', short: 'DS1', soon: true },
   { id: 'info-ds1', subject: 'info', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'ESP32 et MicroPython : LED, boucles, bouton, conditions', data: infoDs1 },
   { id: 'svt-ds1', subject: 'svt', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'Tout le DC1 · Inflammation · Immunité spécifique · Vaccin et sérum · Géologie', data: svtDs1 },
+  { id: 'techno-ds1', subject: 'techno', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'Analyse fonctionnelle · Dessin d\'ensemble · Graphes de montage · Dessin de définition', data: technoDs1 },
   { id: 'svt-dc2', subject: 'svt', name: 'Devoir de contrôle 2', short: 'DC2', soon: true },
   { id: 'svt-ds2', subject: 'svt', name: 'Devoir de synthèse 2', short: 'DS2', soon: true }
 ];
