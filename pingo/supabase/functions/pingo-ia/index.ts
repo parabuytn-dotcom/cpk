@@ -2,11 +2,17 @@
 // Reçoit { token, exam, messages: [{ r: 'u' | 'm', t }], image?: { mime, data } } et répond en flux NDJSON :
 //   {"t":"…"} pour chaque morceau de texte, puis {"done":true,"player":{…}} (ou {"error":"…"}).
 // Chaque question coûte 1 crédit IA (rendu si Gemini échoue avant d'avoir répondu).
-// Secrets : GEMINI_API_KEY (obligatoire), GEMINI_MODEL (facultatif).
+// Clé Gemini : secret GEMINI_API_KEY, sinon pingo.config 'gemini_key' (lue par pingo_ai_key, réservée au service). GEMINI_MODEL facultatif.
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
-const KEY = Deno.env.get('GEMINI_API_KEY');
+let KEY = Deno.env.get('GEMINI_API_KEY') || '';
+let keyAt = 0;
+async function geminiKey() {
+  if (Deno.env.get('GEMINI_API_KEY')) return KEY;
+  if (!KEY || Date.now() - keyAt > 600e3) { const { data } = await sb.rpc('pingo_ai_key'); KEY = data || KEY; keyAt = Date.now(); }
+  return KEY;
+}
 const MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite';
 const SITE = Deno.env.get('PINGO_SITE') || 'https://pingo-revisions.vercel.app';
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, apikey, authorization', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
@@ -51,6 +57,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   const body = await req.json().catch(() => null);
   if (!body || typeof body.token !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.token)) return json({ error: 'bad_token' }, 400);
+  const KEY = await geminiKey();
   if (!KEY) return json({ error: 'not_configured' });
   const msgs = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
   if (!msgs.length || msgs[msgs.length - 1].r !== 'u') return json({ error: 'bad_input' }, 400);
