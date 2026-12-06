@@ -8,6 +8,7 @@ import { Viewer3D } from './screens/Viewer3D.jsx';
 import { Meca3D } from './screens/Meca3D.jsx';
 import { CodeLab } from './screens/CodeLab.jsx';
 import { LevelUp } from './components/LevelUp.jsx';
+import { Shop } from './screens/Shop.jsx';
 import { Notifs } from './screens/Notifs.jsx';
 import { PlayerProfile, Inbox, Chat } from './screens/Social.jsx';
 
@@ -39,6 +40,7 @@ export function App() {
     case 'l': screen = <Lesson examId={b} lessonId={c} key={key} />; nav = false; break;
     case 'rank': screen = <Leaderboard />; break;
     case 'me': screen = <Profile />; break;
+    case 'shop': screen = <Shop />; break;
     case 'notifs': screen = <Notifs />; break;
     case 'u': screen = <PlayerProfile id={b} key={key} />; break;
     case 'inbox': screen = <Inbox />; break;

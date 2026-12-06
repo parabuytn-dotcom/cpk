@@ -317,6 +317,7 @@ function Results({ res, lesson, onAgain, onExit }) {
         <div class="res-card ok"><small>Score</small><b>{res.score}/{res.max}</b></div>
         <div class="res-card blue"><small>Précision</small><b>{Math.round(res.score / res.max * 100)} %</b></div>
       </div>
+      {res.gems > 0 && <p class="gem-earned"><Icon name="gem" size={20} />+{res.gems} gemmes</p>}
       {res.synced === false && <p class="muted center">Pas de connexion : tes XP seront envoyés automatiquement plus tard.</p>}
       {lesson.boss && n < 3 && <p class="muted center">Refais le défi pour viser les 3 étoiles : les questions changent à chaque fois !</p>}
       <div class="res-actions">
@@ -378,7 +379,7 @@ export function Lesson({ examId, lessonId }) {
     const r = { score, max: Math.max(1, max) };
     if (max === 0) r.score = 1;
     setRes(r); sfx.done(); confetti();
-    recordResult(exam.id, lesson.id, r.score, r.max).then((x) => setRes((p) => p && { ...p, gain: x ? x.gain : 0, synced: x ? x.synced : false }));
+    recordResult(exam.id, lesson.id, r.score, r.max).then((x) => setRes((p) => p && { ...p, gain: x ? x.gain : 0, gems: x ? x.gems : 0, synced: x ? x.synced : false }));
   };
   const next = () => {
     if (idx + 1 < queue.length) { setIdx(idx + 1); setValue(null); setFb(null); window.scrollTo(0, 0); }

@@ -71,14 +71,14 @@ let flushing = null;
 export function flush() {
   if (flushing) return flushing;
   flushing = (async () => {
-    let gain = 0, synced = true;
+    let gain = 0, gems = 0, synced = true;
     while (state.pending.length && state.token) {
       const p = state.pending[0];
       try {
         const r = await api.submit(state.token, p.exam, p.lesson, p.score, p.max);
-        if (r.error === 'bad_token') { logout(); return { gain: 0, synced: false }; }
+        if (r.error === 'bad_token') { logout(); return { gain: 0, gems: 0, synced: false }; }
         if (r.player) {
-          gain += r.gain;
+          gain += r.gain; gems += r.gems || 0;
           const before = state.player && state.player.level ? state.player.level : r.player.level;
           const up = r.player.level > before ? { levelUp: { from: before, to: r.player.level } } : {};
           setState((s) => ({ player: r.player, rank: r.rank, pending: s.pending.slice(1), ...up }));
@@ -86,7 +86,7 @@ export function flush() {
         else setState((s) => ({ pending: s.pending.slice(1) }));
       } catch { synced = false; break; }
     }
-    return { gain, synced };
+    return { gain, gems, synced };
   })();
   flushing.finally(() => { flushing = null; });
   return flushing;

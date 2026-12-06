@@ -4,7 +4,7 @@
   --bg: #EEF4FF; --bg-2: #E1EBFF; --surface: #FFFFFF; --surface-2: #F5F8FF;
   --ink: #13214A; --ink-2: #5B6890; --line: #D7E1F5;
   --primary: #2F6BFF; --primary-d: #1E4FD6; --ok: #1FBF75; --ok-d: #149A5C; --bad: #FF4D5E; --bad-d: #D93445;
-  --gold: #FFC531; --gold-d: #E0A300; --orange: #FF8A1F; --orange-d: #E06D00; --purple: #8B5CF6;
+  --gold: #FFC531; --gold-d: #E0A300; --orange: #FF8A1F; --orange-d: #E06D00; --purple: #8B5CF6; --gem: #0B9FD8; --gem-tint: #DDF3FC; --ice: #3FA7E0;
   --ok-tint: #DDF8EA; --bad-tint: #FFE3E6;
   /* palette des schémas */
   --paper: #F7FAFF; --paper-2: #EEF3FF; --card: #FFFFFF; --ink-soft: #5B6890; --red: #E5394B; --green: #16A367;
@@ -21,7 +21,7 @@
     --bg: #0B1430; --bg-2: #111C40; --surface: #16224A; --surface-2: #1B2853;
     --ink: #EAF0FF; --ink-2: #9AA8D6; --line: #27346A;
     --primary: #4D82FF; --primary-d: #2F5FD9; --ok: #2BD08A; --ok-d: #1A9E66; --bad: #FF6474; --bad-d: #D9475A;
-    --gold: #FFD043; --gold-d: #D9A800; --ok-tint: #133D33; --bad-tint: #43202C;
+    --gold: #FFD043; --gold-d: #D9A800; --ok-tint: #133D33; --bad-tint: #43202C; --gem: #45C8FF; --gem-tint: #123A55; --ice: #7CCBFF;
     --paper: #101A3C; --paper-2: #16224A; --card: #1B2853; --ink-soft: #9AA8D6; --red: #FF7B85; --green: #5FD39B;
     --cell: #1E2B50; --cell-2: #2B3B6A; --nuc: #A3A3FF; --wall: #4FD39A; --food: #8BD65E; --skin: #B98466; --horn: #8D6847;
     --derm: #5A3D33; --blood: #FF6178; --mucus: rgba(205, 200, 80, .38); --sweat: #73B6FF;
@@ -561,6 +561,10 @@ a { color: var(--primary); font-weight: 800; }
 .bell-btn { position: relative; width: 42px; height: 42px; flex: none; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--ink-2); display: grid; place-items: center; }
 .bell-dot { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--bad); color: #fff; font: 800 .72rem/20px var(--f-body); text-align: center; border: 2px solid var(--bg); animation: pop .4s; }
 .home-head .top-stats .stat-chip { padding: 6px 8px; }
+.home-head { gap: 8px; } .home-head .top-stats { gap: 4px; }
+.hello { min-width: 0; } .hello b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 390px) { .home-head .top-stats .stat-chip { padding: 5px 6px; font-size: .9rem; gap: 2px; } .home-head .top-stats .stat-chip .ic { width: 15px; height: 15px; } }
+@media (max-width: 359px) { .home-head .top-stats .stat-chip.bolt { display: none; } }
 .push-card { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 22px; background: var(--surface); border: 2px solid var(--line); }
 .push-card.on { border-color: var(--ok); }
 .push-ic { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; color: #fff; background: var(--orange); box-shadow: 0 4px 0 var(--orange-d); }
@@ -1242,3 +1246,59 @@ a { color: var(--primary); font-weight: 800; }
 .tw-or { color: var(--orange-d); }
 .tw-cpw { background: var(--paper); border-radius: 14px; padding: 4px; }
 @media (max-width: 420px) { .tw-pair { grid-template-columns: 1fr; } .tw-iso { max-height: 180px; } .tw-lay .w-svg { max-height: 230px; } }
+
+/* ---------- gemmes & boutique ---------- */
+.stat-chip.gem { color: var(--gem); cursor: pointer; }
+.st.gem, .st.snow { text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.st.gem .ic { color: var(--gem); } .st.snow .ic { color: var(--ice); }
+.menu-gem { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; color: var(--gem); font-weight: 900; }
+.menu-gem .ic { color: var(--gem); }
+.lockbadge.gem { background: var(--gem); color: #fff; }
+.opt.locked.shop { opacity: .8; }
+.opt.locked.shop .avatar { filter: saturate(.5); }
+.gem-earned { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 14px; border-radius: 999px; background: var(--gem-tint); color: var(--gem); font-family: var(--f-display); font-weight: 650; font-size: 1.1rem; animation: gemPop .5s cubic-bezier(.2, .9, .3, 1.4) .3s backwards; }
+@keyframes gemPop { from { transform: scale(.4); opacity: 0; } }
+
+.shop .page-head .stat-chip { flex: none; }
+.shop-hero { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 22px; background: linear-gradient(135deg, color-mix(in srgb, var(--gem) 18%, var(--surface)), var(--surface)); border: 2px solid var(--line); }
+.shop-hero b { font-family: var(--f-display); font-weight: 650; font-size: 1.15rem; }
+.shop-hero p { margin: 2px 0 0; color: var(--ink-2); font-weight: 700; font-size: .9rem; }
+.shop-how { background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 0 14px; }
+.shop-how summary { display: flex; align-items: center; gap: 8px; padding: 12px 0; font-weight: 800; cursor: pointer; list-style: none; }
+.shop-how summary::-webkit-details-marker { display: none; }
+.shop-how summary::after { content: '+'; margin-left: auto; font-size: 1.3rem; line-height: 1; color: var(--ink-2); }
+.shop-how[open] summary::after { content: '−'; }
+.shop-how summary .ic { color: var(--gem); }
+.shop-how ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.shop-how li { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; font-size: .92rem; }
+.shop-how li b { color: var(--gem); font-weight: 900; text-align: right; }
+
+.shop-gel { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 20px; border: 2px solid color-mix(in srgb, var(--ice) 45%, var(--line)); background: color-mix(in srgb, var(--ice) 10%, var(--surface)); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.gel-ic { display: grid; place-items: center; width: 52px; height: 52px; flex: none; border-radius: 16px; background: linear-gradient(160deg, #BFE7FF, #5BB8F0); color: #fff; }
+.gel-ic.big { width: 96px; height: 96px; border-radius: 28px; }
+.gel-txt { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.gel-txt b { font-weight: 900; }
+.gel-txt small { color: var(--ink-2); font-weight: 700; line-height: 1.25; }
+.gel-dots { display: flex; gap: 5px; margin-top: 2px; }
+.gel-dots i { width: 14px; height: 14px; border-radius: 50%; background: var(--line); }
+.gel-dots i.on { background: var(--ice); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .15); }
+.gel-count { margin: 0; font-weight: 800; }
+
+.shop-sec { display: grid; gap: 10px; }
+.shop-sec h2 { font-size: 1.2rem; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+.shop-item { position: relative; display: grid; justify-items: center; gap: 4px; padding: 12px 6px 10px; border-radius: 20px; border: 2px solid var(--line); background: var(--surface); font: inherit; color: inherit; cursor: pointer; box-shadow: 0 4px 0 var(--line); transition: transform .1s; }
+.shop-item:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+.shop-item b { font-size: .85rem; font-weight: 800; line-height: 1.15; text-align: center; }
+.shop-item.worn { border-color: var(--ok); box-shadow: 0 4px 0 var(--ok-d); }
+.price { display: inline-flex; align-items: center; gap: 3px; padding: 2px 9px; border-radius: 999px; background: var(--gem-tint); color: var(--gem); font-weight: 900; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.price.short { background: var(--surface-2); color: var(--ink-2); }
+.tag { padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-weight: 900; font-size: .78rem; }
+.tag.on { background: var(--ok-tint); color: var(--ok-d); }
+.shop-ok { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--ok-d); font-weight: 900; }
+
+/* cadres autour d'une photo de profil */
+.avatar.photo.fr-or { box-shadow: 0 0 0 3px #F6C431, 0 0 0 5px #B07B00; }
+.avatar.photo.fr-feu { box-shadow: 0 0 0 3px #FF7A1F, 0 0 0 5px #E0261B, 0 0 10px 4px rgba(255, 110, 30, .45); }
+.avatar.photo.fr-glace { box-shadow: 0 0 0 3px #A8E4FF, 0 0 0 5px #3E9BE0, 0 0 10px 3px rgba(120, 200, 255, .45); }
+.avatar.photo.fr-arc { box-shadow: 0 0 0 2px #FF4D5E, 0 0 0 4px #FFC531, 0 0 0 6px #1FBF75, 0 0 0 8px #2F6BFF; }

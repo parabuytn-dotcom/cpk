@@ -57,7 +57,7 @@ export function ExamQcm({ exam, lesson }) {
     const r = { score, used: total - Math.max(0, left) };
     setRes(r); setPhase('done'); window.scrollTo(0, 0);
     sfx.done(); if (score >= 7) confetti();
-    recordResult(exam.id, lesson.id, Math.round(score * 2), n * 2).then((x) => setRes((p) => p && { ...p, gain: x ? x.gain : 0, synced: x ? x.synced : false }));
+    recordResult(exam.id, lesson.id, Math.round(score * 2), n * 2).then((x) => setRes((p) => p && { ...p, gain: x ? x.gain : 0, gems: x ? x.gems : 0, synced: x ? x.synced : false }));
   }
   function again() { setPaper(newPaper(exam, n)); setAns({}); setCur(0); setRes(null); setOpenItem(null); setPhase('intro'); window.scrollTo(0, 0); }
   const exit = () => back('e/' + exam.id);
@@ -101,6 +101,7 @@ export function ExamQcm({ exam, lesson }) {
             <div class="res-card ok"><small>Sur 20</small><b>{fmtNote(res.score * 2)}</b></div>
             <div class="res-card blue"><small>Temps</small><b>{mmss(res.used)}</b></div>
           </div>
+          {res.gems > 0 && <p class="gem-earned"><Icon name="gem" size={20} />+{res.gems} gemmes</p>}
           <h2 class="exq-h2">Ta grille de réponses</h2>
           <div class="exq-grid-wrap">
             <table class="exq-grid">

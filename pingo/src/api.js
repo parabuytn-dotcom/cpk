@@ -38,5 +38,7 @@ export const api = {
   messages: (token, other, before) => rpc('pingo_messages', { p_token: token, p_other: other, p_before: before || null }),
   send: (token, to, body) => rpc('pingo_send', { p_token: token, p_to: to, p_body: body }),
   block: (token, id, on) => rpc('pingo_block', { p_token: token, p_id: id, p_on: on }),
+  shop: (token) => rpc('pingo_shop', { p_token: token }),
+  buy: (token, item) => rpc('pingo_buy', { p_token: token, p_item: item }),
   leaderboard: (exam) => rpc('pingo_leaderboard', { p_exam: exam || null, p_limit: 50 })
 };
