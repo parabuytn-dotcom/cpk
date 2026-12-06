@@ -2,6 +2,7 @@ import * as svtDc1 from './svt-dc1.js';
 import * as pcDc1 from './pc-dc1.js';
 import * as frDc1 from './fr-dc1.js';
 import * as infoDs1 from './info-ds1.js';
+import * as svtDs1 from './svt-ds1.js';
 
 export const subjects = [
   { id: 'svt', name: 'SVT', icon: 'leaf', color: '#1FBF75', dark: '#139A5C' },
@@ -21,7 +22,7 @@ export const exams = [
   { id: 'fr-dc1', subject: 'francais', name: 'Devoir de contrôle 1', short: 'DC1', chapters: 'Langue : subordonnées de temps · imparfait et passé simple', data: frDc1 },
   { id: 'fr-ds1', subject: 'francais', name: 'Devoir de synthèse 1', short: 'DS1', soon: true },
   { id: 'info-ds1', subject: 'info', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'ESP32 et MicroPython : LED, boucles, bouton, conditions', data: infoDs1 },
-  { id: 'svt-ds1', subject: 'svt', name: 'Devoir de synthèse 1', short: 'DS1', soon: true },
+  { id: 'svt-ds1', subject: 'svt', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'Tout le DC1 · Inflammation · Immunité spécifique · Vaccin et sérum · Géologie', data: svtDs1 },
   { id: 'svt-dc2', subject: 'svt', name: 'Devoir de contrôle 2', short: 'DC2', soon: true },
   { id: 'svt-ds2', subject: 'svt', name: 'Devoir de synthèse 2', short: 'DS2', soon: true }
 ];
@@ -48,7 +49,7 @@ export function lessonStates(exam, results) {
     let prevDone = true;
     for (const l of u.lessons) {
       const done = !!res[l.id];
-      let open = prevDone;
+      let open = prevDone || !!l.free;
       if (l.final) open = exam.data.units.filter((x) => x.id !== 'final').every((x) => x.lessons.filter((y) => y.boss).every((y) => res[y.id]));
       out[l.id] = { done, open, res: res[l.id] };
       if (!done && open && !current) current = l.id;
@@ -66,22 +67,38 @@ export function examProgress(exam, results) {
 
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-/* Construit les étapes d'un défi à partir des questions des leçons + banque */
+/* Construit les étapes d'un défi à partir des questions des leçons + banque (+ QCM « devoir ») */
 export function lessonSteps(exam, lesson) {
+  if (lesson.exam) return [];
   if (!lesson.boss) return lesson.steps;
-  const all = allLessons(exam);
+  const src = lesson.fromExam ? exams.find((e) => e.id === lesson.fromExam && e.data) : exam;
+  const all = [...allLessons(exam), ...(src !== exam ? allLessons(src) : [])];
   const pool = [];
   for (const id of lesson.from) {
-    const l = all.find((x) => x.id === id);
-    if (!l || !l.steps) continue;
-    for (const s of l.steps) if (s.t === 'qcm' || s.t === 'tf' || s.t === 'calc' || s.t === 'fill') pool.push(s);
+    const l = all.find((x) => x.id === id && x.steps);
+    if (!l) continue;
+    for (const s of l.steps) if (['qcm', 'tf', 'calc', 'fill', 'qcm2'].includes(s.t)) pool.push(s);
   }
-  for (const item of exam.data.bank || []) {
+  const bankTag = lesson.bank || lesson.tag;
+  for (const item of src.data.bank || []) {
     if (!Array.isArray(item) || !Array.isArray(item[2])) continue;
     const [tag, q, a] = item;
-    if (lesson.bank === 'all' || lesson.bank === tag) pool.push({ t: 'qcm', q, a });
+    if (bankTag === 'all' || bankTag === tag) pool.push({ t: 'qcm', q, a });
   }
-  const picked = shuffle(pool).slice(0, lesson.n);
-  if (lesson.sort) picked.splice(Math.floor(picked.length / 2), 0, { t: 'sort', ...exam.data.sortGame });
+  for (const m of exam.data.qcmDS || []) if (lesson.tag === 'all' || lesson.tag === m.tag) pool.push({ t: 'qcm2', ...m });
+  const seen = new Set();
+  const uniq = shuffle(pool).filter((s) => { const k = s.t + (s.q || s.front); if (seen.has(k)) return false; seen.add(k); return true; });
+  const picked = uniq.slice(0, lesson.n);
+  if (lesson.sort && exam.data.sortGame) picked.splice(Math.floor(picked.length / 2), 0, { t: 'sort', ...exam.data.sortGame });
   return picked;
+}
+
+/* QCM du devoir : n items tirés en équilibrant les chapitres */
+export function examItems(exam, n = 10) {
+  const all = exam.data.qcmDS || [];
+  const tags = [...new Set(all.map((m) => m.tag))];
+  const by = Object.fromEntries(tags.map((t) => [t, shuffle(all.filter((m) => m.tag === t))]));
+  const out = [];
+  while (out.length < n && tags.some((t) => by[t].length)) for (const t of shuffle(tags)) { if (out.length < n && by[t].length) out.push(by[t].pop()); }
+  return shuffle(out);
 }

@@ -10,8 +10,10 @@ import { Viewer3D } from './Viewer3D.jsx';
 import { MODELS } from '../three/meta.js';
 import { CodePlayground, CodeView, ErrorBox } from '../components/Code.jsx';
 import { runCheck } from '../code/micropy.js';
+import { ExamQcm, grade2 } from './ExamQcm.jsx';
+import { StoryStep } from '../stories/StoryPlayer.jsx';
 
-const SCORED = ['qcm', 'tf', 'order', 'pairs', 'sort', 'labels', 'calc', 'fill', 'code'];
+const SCORED = ['qcm', 'qcm2', 'tf', 'order', 'pairs', 'sort', 'labels', 'calc', 'fill', 'code'];
 const normTxt = (x) => String(x || '').toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ').replace(/\s*'\s*/g, "'").trim();
 const noAccent = (x) => normTxt(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const SUP = (n) => String(n).replace(/-/g, '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
@@ -33,7 +35,7 @@ function Learn({ step, openModel }) {
     <div class="step learn">
       <h2 class="step-title">{step.title}</h2>
       {step.html && <div class="prose" dangerouslySetInnerHTML={{ __html: step.html }} />}
-      {step.w && <WidgetHost name={step.w} />}
+      {step.w && <WidgetHost name={step.w} opts={step.wo} />}
       {step.t === 'model' && (
         <button type="button" class="model-card" onClick={() => openModel(step.model)}>
           <span class="model-orb"><Icon name="cube" size={44} stroke={1.8} /></span>
@@ -60,6 +62,27 @@ function Qcm({ step, value, setValue, fb }) {
           return <button type="button" class={'opt-btn' + cls} disabled={!!fb} onClick={() => { sfx.tap(); setValue(o); }}><span class="opt-key">{String.fromCharCode(65 + i)}</span>{o}</button>;
         })}
       </div>
+    </div>
+  );
+}
+
+function Qcm2({ step, value, setValue, fb }) {
+  const order = useMemo(() => shuffle(step.o.map((_, i) => i)), [step]);
+  const sel = value || [];
+  const toggle = (i) => { sfx.tap(); setValue(sel.includes(i) ? sel.filter((x) => x !== i) : [...sel, i]); };
+  return (
+    <div class="step">
+      <span class="step-kind">QCM du devoir · une ou deux réponses exactes</span>
+      <h2 class="step-title">{step.q}</h2>
+      <div class="opts">
+        {order.map((i, k) => {
+          const good = step.ok.includes(i), on = sel.includes(i);
+          let cls = on ? ' sel' : '';
+          if (fb) cls = good ? (on ? ' good' : ' missed') : (on ? ' badc' : ' dim');
+          return <button type="button" class={'opt-btn multi' + cls} disabled={!!fb} aria-pressed={on} onClick={() => toggle(i)}><span class="opt-key">{on || (fb && good) ? '✓' : 'abcd'[k]}</span>{step.o[i]}</button>;
+        })}
+      </div>
+      {!fb && <p class="muted center small">{sel.length ? `${sel.length} réponse${sel.length > 1 ? 's' : ''} cochée${sel.length > 1 ? 's' : ''}` : 'Coche une ou deux propositions.'}</p>}
     </div>
   );
 }
@@ -312,6 +335,7 @@ export function Lesson({ examId, lessonId }) {
   const [quit, setQuit] = useState(false);
   const max = useMemo(() => queue.filter((x) => SCORED.includes(x.t) && !x.retry).length, [run, queue.length === 0]);
 
+  if (lesson && lesson.exam) return <ExamQcm exam={exam} lesson={lesson} />;
   if (!lesson) return <div class="screen center-col"><Penguin mood="sad" /><p>Leçon introuvable.</p><Btn onClick={() => go('', true)}>Accueil</Btn></div>;
   const { states } = lessonStates(exam, s.results);
   if (states[lesson.id] && !states[lesson.id].open) return <div class="screen center-col"><Penguin mood="think" /><p>Termine d'abord les leçons précédentes.</p><Btn onClick={() => go('e/' + exam.id, true)}>Retour au parcours</Btn></div>;
@@ -328,6 +352,7 @@ export function Lesson({ examId, lessonId }) {
   const check = () => {
     if (step.t === 'qcm') return feedback(value === step.a[0]);
     if (step.t === 'tf') return feedback(value === step.ok);
+    if (step.t === 'qcm2') { const g = grade2(step.ok, value || []); return feedback(g === 1, g === 0.5 ? 'half' : null); }
     if (step.t === 'fill' && step.code) {
       const v = codeNorm(value), ok = step.a.some((a) => codeNorm(a) === v);
       return feedback(ok, !ok && step.a.some((a) => codeNorm(a).toLowerCase() === v.toLowerCase()) ? 'case' : null);
@@ -355,11 +380,13 @@ export function Lesson({ examId, lessonId }) {
 
   if (res) return <div class="lesson"><Results res={res} lesson={lesson} onAgain={again} onExit={exit} /></div>;
 
-  const ready = step.t === 'fill' ? normTxt(value).length > 0 : step.t === 'calc' ? !Number.isNaN(calcValue(value)) : step.t === 'qcm' || step.t === 'tf' ? value !== null : step.t === 'order' ? value && value.length === step.items.length : false;
+  const ready = step.t === 'fill' ? normTxt(value).length > 0 : step.t === 'calc' ? !Number.isNaN(calcValue(value)) : step.t === 'qcm' || step.t === 'tf' ? value !== null : step.t === 'qcm2' ? !!(value && value.length) : step.t === 'order' ? value && value.length === step.items.length : false;
   let body;
   const common = { step, value, setValue, fb, onComplete: feedback, openModel: setViewer };
   if (step.t === 'learn' || step.t === 'model') body = <Learn {...common} />;
   else if (step.t === 'qcm') body = <Qcm {...common} />;
+  else if (step.t === 'qcm2') body = <Qcm2 {...common} />;
+  else if (step.t === 'story') body = <StoryStep {...common} key={step.key} done={value === 'done'} onEnd={() => setValue('done')} />;
   else if (step.t === 'tf') body = <Tf {...common} />;
   else if (step.t === 'order') body = <Order {...common} />;
   else if (step.t === 'pairs') body = <Pairs {...common} />;
@@ -387,6 +414,7 @@ export function Lesson({ examId, lessonId }) {
             <div>
               <b>{fb.ok ? fb.praise : 'Pas tout à fait…'}</b>
               {!fb.ok && step.t === 'qcm' && <p>Bonne réponse : <b>{step.a[0]}</b></p>}
+              {!fb.ok && step.t === 'qcm2' && <p>{fb.note === 'half' ? 'Presque ! Il y avait deux réponses exactes : ' : 'Réponse(s) exacte(s) : '}<b>{step.ok.map((i) => step.o[i]).join(' + ')}</b></p>}
               {!fb.ok && step.t === 'tf' && <p>C'était <b>{step.ok ? 'VRAI' : 'FAUX'}</b>.</p>}
               {!fb.ok && step.t === 'calc' && <p>Bonne réponse : <b>{fmtSci(step.a)} {step.unit}</b></p>}
               {!fb.ok && step.t === 'fill' && <p>{fb.note === 'accent' ? 'Presque ! Attention à l\'accent : ' : fb.note === 'case' ? 'Presque ! Python fait la différence entre majuscules et minuscules : ' : 'Bonne réponse : '}<b>{step.a[0]}</b></p>}
@@ -395,7 +423,9 @@ export function Lesson({ examId, lessonId }) {
             </div>
           </div>
         )}
-        {fb || !scored ? (
+        {step.t === 'story' && value !== 'done' ? (
+          <Btn kind="ghost" class="wide" onClick={next}>Passer l'histoire</Btn>
+        ) : fb || !scored ? (
           <Btn kind={fb ? (fb.ok ? 'ok' : 'bad') : 'primary'} class="wide" onClick={next}>{idx + 1 < queue.length ? 'Continuer' : 'Terminer'}</Btn>
         ) : auto ? (
           <Btn kind="primary" class="wide" disabled>{step.t === 'code' ? 'Écris ton code, puis appuie sur Vérifier' : 'Termine l\'exercice'}</Btn>
