@@ -216,7 +216,7 @@ export function Path({ examId }) {
         </section>
       ))}
       <div class="path-end"><Penguin mood="happy" size={90} /><p>Termine le grand défi pour être prêt(e) le jour J !</p></div>
-      {exam.data.lab !== null && <button type="button" class="fab" onClick={() => go(exam.data.lab === 'code' ? 'code' : '3d/' + (exam.data.lab || 'virus'))} aria-label={exam.data.lab === 'code' ? 'Labo de code' : 'Labo 3D'}><Icon name={exam.data.lab === 'code' ? 'cpu' : 'cube'} size={26} /></button>}
+      {exam.data.lab !== null && <button type="button" class="fab" onClick={() => go(exam.data.lab === 'code' ? 'code' : String(exam.data.lab || '').startsWith('meca') ? exam.data.lab : '3d/' + (exam.data.lab || 'virus'))} aria-label={exam.data.lab === 'code' ? 'Labo de code' : 'Labo 3D'}><Icon name={exam.data.lab === 'code' ? 'cpu' : 'cube'} size={26} /></button>}
       <Sheet open={!!sel} onClose={() => setOpen(null)}>
         {sel && (
           <div class="lesson-sheet" style={{ '--c': sel.unit.color, '--cd': sel.unit.dark }}>

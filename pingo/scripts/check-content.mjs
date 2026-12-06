@@ -4,7 +4,7 @@ import { runCheck, compile } from '../src/code/micropy.js';
 
 const errors = [];
 const err = (where, msg) => errors.push(`${where} : ${msg}`);
-const KINDS = ['learn', 'model', 'qcm', 'tf', 'order', 'pairs', 'sort', 'labels', 'calc', 'fill', 'flash', 'explain', 'code', 'qcm2', 'story'];
+const KINDS = ['learn', 'model', 'qcm', 'tf', 'order', 'pairs', 'sort', 'labels', 'calc', 'fill', 'flash', 'explain', 'code', 'qcm2', 'story', 'meca'];
 
 for (const exam of exams.filter((e) => e.data)) {
   const d = exam.data, ids = new Set();
