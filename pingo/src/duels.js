@@ -42,12 +42,20 @@ function upsert(d) {
   });
 }
 
+/* le serveur est-il configuré (secret partagé avec Supabase) ? */
+let readyP = null;
+export function duelsReady() {
+  if (DUELS_URL.includes('REPLACE')) return Promise.resolve(false);
+  if (!readyP) readyP = fetch(`${DUELS_URL}/health`).then((r) => r.json()).then((j) => !!j.ready).catch(() => { readyP = null; return false; });
+  return readyP;
+}
+
 /* websocket « hub » : invitations et mises à jour en direct, reconnexion automatique */
 let hub = null, retry = 0, beat = null, stopped = false;
 export function connectHub() {
   stopped = false;
   if (hub || !getState().token || DUELS_URL.includes('REPLACE')) return;
-  ticket().then((t) => {
+  duelsReady().then((ok) => (ok ? ticket() : Promise.reject(new Error('off')))).then((t) => {
     if (hub || stopped) return;
     const w = new WebSocket(`${WS}/hub?ticket=${encodeURIComponent(t)}`);
     hub = w;

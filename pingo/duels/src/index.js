@@ -25,7 +25,7 @@ async function hmacKey(secret) {
   return keyCache.key;
 }
 async function verifyTicket(ticket, env) {
-  if (typeof ticket !== 'string' || ticket.length > 4000) return null;
+  if (!env.DUEL_SECRET || env.DUEL_SECRET.length < 32 || typeof ticket !== 'string' || ticket.length > 4000) return null;
   const [body, sig] = ticket.split('.');
   if (!body || !sig || !/^[0-9a-f]{64}$/.test(sig)) return null;
   const bytes = new Uint8Array(sig.match(/../g).map((h) => parseInt(h, 16)));
@@ -283,7 +283,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     const url = new URL(req.url);
     const path = url.pathname;
-    if (path === '/' || path === '/health') return json({ ok: true, service: 'pingo-duels', questions: QUESTIONS.length });
+    if (path === '/' || path === '/health') return json({ ok: true, service: 'pingo-duels', questions: QUESTIONS.length, ready: !!(env.DUEL_SECRET && env.DUEL_SECRET.length >= 32) });
 
     // websockets : ?ticket=…
     if (req.headers.get('Upgrade') === 'websocket') {

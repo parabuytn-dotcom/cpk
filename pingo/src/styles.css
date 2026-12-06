@@ -1359,7 +1359,7 @@ a { color: var(--primary); font-weight: 800; }
 .ia-overlay { position: fixed; inset: 0; z-index: 70; background: var(--bg); animation: sheetUp .3s cubic-bezier(.2, .9, .3, 1.1); }
 
 /* ---------- Pingo IA ---------- */
-.ia { max-width: 640px; margin: 0 auto; height: 100dvh; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 8px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 8px) max(12px, env(safe-area-inset-left, 0px)); }
+.ia-chat { max-width: 640px; margin: 0 auto; height: 100dvh; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 8px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 8px) max(12px, env(safe-area-inset-left, 0px)); }
 .ia-head { flex: none; }
 .ia-credits { color: var(--purple); cursor: pointer; }
 .ia-topics { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px; scrollbar-width: none; }
@@ -1485,4 +1485,3 @@ a { color: var(--primary); font-weight: 800; }
 .duel-toast span { flex: 1; display: grid; min-width: 0; }
 .duel-toast b { font-weight: 900; } .duel-toast small { opacity: .9; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dp-end .nd-vs { margin-top: 22px; }
-.quick-row { align-self: start; } .quick { align-content: center; }

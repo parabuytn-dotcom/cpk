@@ -7,10 +7,10 @@ import { useStore, setState, refresh } from '../store.js';
 import { api } from '../api.js';
 import { go, back } from '../router.js';
 import { sfx } from '../sfx.js';
-import { duelApi, openRoom, loadThemes, connectHub, STAKES } from '../duels.js';
+import { duelApi, openRoom, loadThemes, connectHub, duelsReady, STAKES } from '../duels.js';
 import { DUELS_URL } from '../config.js';
 
-const OFF = DUELS_URL.includes('REPLACE');
+const OFF0 = DUELS_URL.includes('REPLACE');
 const ERR = {
   not_enough: 'Tu n\'as pas assez de gemmes pour cette mise.', bad_theme: 'Ce thème n\'a pas assez de questions.',
   too_many: 'Tu as déjà 10 défis en attente. Attends qu\'on te réponde !', bad_opponent: 'Choisis un adversaire.',
@@ -30,7 +30,9 @@ export function Duels() {
   const s = useStore(); const p = s.player || {}; const me = p.id;
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
-  useEffect(() => { connectHub(); if (!OFF) duelApi('list').then((r) => r.duels && setState({ duels: r.duels })).catch(() => {}); }, []);
+  const [OFF, setOff] = useState(false);
+  useEffect(() => { duelsReady().then((ok) => setOff(!ok)); }, []);
+  useEffect(() => { connectHub(); if (!OFF0) duelsReady().then((ok) => ok && duelApi('list').then((r) => r.duels && setState({ duels: r.duels }))).catch(() => {}); }, []);
   const list = s.duels || [];
   const invites = list.filter((d) => d.status === 'pending' && d.b.id === me);
   const toPlay = list.filter((d) => d.status === 'active' && !d.progress[me].done);

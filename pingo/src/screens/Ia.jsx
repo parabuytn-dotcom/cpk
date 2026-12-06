@@ -124,7 +124,7 @@ export function IaChat({ exam: exam0, prefill, onClose, embedded }) {
 
   const sug = [...(SUGGEST[exam] || []), ...SUGGEST._].slice(0, 4);
   return (
-    <div class={'ia' + (embedded ? ' embedded' : '')}>
+    <div class={'ia-chat' + (embedded ? ' embedded' : '')}>
       <header class="page-head ia-head">
         <button type="button" class="icon-btn" onClick={onClose || (() => back(''))} aria-label="Retour"><Icon name={embedded ? 'x' : 'back'} /></button>
         <h1>Pingo IA</h1>
