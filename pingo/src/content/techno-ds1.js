@@ -48,19 +48,19 @@ export const qcmDS = [
   M('t28', 'de', 'Une vis à tête fendue se manœuvre avec :', ['*un tournevis', 'une clé plate', 'une clé à six pans', 'la main'], 'La fente reçoit la lame du tournevis.'),
   M('t29', 'de', 'Une vis sans tête HC (hexagonale creuse) se manœuvre avec :', ['*une clé à six pans', 'un tournevis', 'une clé à pipe', 'une pince'], 'HC = six pans creux.'),
   M('t30', 'de', 'Une vis à tête hexagonale (H) se manœuvre avec :', ['*une clé plate', '*une clé à pipe', 'un tournevis', 'une clé à six pans'], 'Ou une clé à œil.'),
-  M('t31', 'de', 'Étau de bricolage : le rôle des vis à tête fraisée (4) est :', ['*d\'encastrer (fixer) la plaquette 5 sur les mors 3 et 6', 'de guider le mors mobile', 'de fixer l\'étau sur la table', 'de manœuvrer le mors mobile'], 'L\'étau se fixe sur la table grâce à la vis de fixation (11).'),
-  M('t32', 'de', 'Mini-étau : la goupille 2×14 (8) :', ['*a un diamètre de 2 mm et une longueur de 14 mm', '*lie la tête 7 à la tige filetée 6', 'guide le mors mobile', 'se manœuvre avec un tournevis'], '2×14 : diamètre × longueur.'),
-  M('t33', 'de', 'Mini-étau : quand on tourne la tête de la vis (7) :', ['*le mouvement d\'entrée est une rotation', '*le mors mobile (3) se déplace en translation', 'le mors fixe se déplace', 'le mouvement de sortie est une rotation'], 'Entrée : rotation ; sortie : translation du mors mobile.'),
+  M('t31', 'de', 'Étau de bricolage : le rôle des vis à tête fraisée est :', ['*d\'encastrer (fixer) les plaquettes de serrage sur les mors', 'de guider le mors mobile', 'de fixer l\'étau sur la table', 'de manœuvrer le mors mobile'], 'L\'étau se fixe sur la table grâce à la vis de fixation.'),
+  M('t32', 'de', 'Mini-étau : la goupille :', ['*lie la tête de la vis à la tige filetée', '*fait tourner ensemble la tête et la tige filetée', 'guide le mors mobile', 'se manœuvre avec un tournevis'], 'Le rôle d\'une goupille : lier deux pièces.'),
+  M('t33', 'de', 'Mini-étau : quand on tourne la tête de la vis :', ['*le mouvement d\'entrée est une rotation', '*le mors mobile se déplace en translation', 'le mors fixe se déplace', 'le mouvement de sortie est une rotation'], 'Entrée : rotation ; sortie : translation du mors mobile.'),
   /* graphes */
   M('t34', 'gr', 'Le graphe de montage :', ['*est un outil graphique de description de l\'assemblage', '*a l\'ordre de montage sur l\'abscisse', 'a l\'ordre de montage sur l\'ordonnée', 'remplace la nomenclature'], 'Sur l\'ordonnée : les composants nécessaires à l\'assemblage.'),
   M('t35', 'gr', 'Dans un graphe de montage, le support de montage :', ['*est tracé en trait continu fort', '*est le composant sur lequel on monte les autres', 'est toujours la plus petite pièce', 'est tracé en pointillés'], 'Principe, étape 3 : préciser le support en traçant sa ligne en trait fort.'),
-  M('t36', 'gr', 'Étau de serrage : le sous-ensemble SE est formé par :', ['*3, 4 et 5', '*la vis de manœuvre, le levier et l\'axe', '1, 2 et 6', 'le socle et le mors'], 'L\'ensemble E = support (socle 1) + SE (3, 4, 5) + 2 + 6.'),
-  M('t37', 'gr', 'Étau de serrage : l\'ordre de démontage validé est :', ['*6, SE (3,4,5), 5, 4, 2, 1', '5, 4, 6, 3, 2, 1', '1, 2, 3, 4, 5, 6', '6, 5, 4, 3, 2, 1'], 'L\'hypothèse 5, 4, 6, 3, 2, 1 n\'est que partiellement validée.'),
-  M('t38', 'gr', 'Étau de serrage : pour enlever la goupille 6, on utilise :', ['*un pointeau', '*un maillet', 'une clé à six pans', 'un tournevis'], 'Puis une pince pour l\'axe 5.'),
+  M('t36', 'gr', 'Étau de serrage : le sous-ensemble SE :', ['*est formé par la vis de manœuvre, le levier et l\'axe', '*se démonte d\'un seul bloc (on le dévisse)', 'est formé par le socle et le mors', 'est le support de l\'ensemble'], 'L\'ensemble E = le support (le socle) + le sous-ensemble SE + le mors + la goupille.'),
+  M('t37', 'gr', 'Étau de serrage : l\'ordre de démontage validé est :', ['*goupille → SE → axe → levier → mors → socle', 'axe → levier → goupille → vis → mors → socle', 'socle → mors → vis → levier → axe → goupille', 'mors → goupille → SE → axe → levier → socle'], 'On ne peut pas enlever l\'axe en premier : il faut d\'abord chasser la goupille, puis dévisser tout le sous-ensemble SE.'),
+  M('t38', 'gr', 'Étau de serrage : pour enlever la goupille, on utilise :', ['*un pointeau', '*un maillet', 'une clé à six pans', 'un tournevis'], 'Puis une pince pour l\'axe.'),
   M('t39', 'gr', 'Le graphe de démontage :', ['*est la succession logique des opérations pour séparer les pièces', '*s\'établit après consultation des dessins ou en observant le mécanisme', 'est l\'ordre de fabrication des pièces', 'se lit de droite à gauche seulement'], 'On utilise le plan de démontage s\'il existe.'),
-  M('t40', 'gr', 'Vé réglable :', ['*le mouvement d\'entrée est une rotation', '*le mouvement de sortie est une translation', 'le mouvement d\'entrée est une translation', 'le vé 4 tourne'], 'On tourne la vis d\'entraînement 2 ; le vé de positionnement 4 monte ou descend.'),
-  M('t41', 'gr', 'Vé réglable : l\'ordre de montage est :', ['*1, 3, 4, 2, 5, 6', '6, 5, 2, 4, 3, 1', '1, 2, 3, 4, 5, 6', '2, 1, 3, 4, 5, 6'], 'Le corps 1 est le support.'),
-  M('t42', 'gr', 'Pied à coulisse : l\'ordre de démontage est :', ['*3, 5, 6, 2, 4, 1', '1, 2, 4, 5, 6, 3', '6, 5, 4, 3, 2, 1', '3, 2, 1, 4, 5, 6'], 'Montage : 1, 2, 4, 5, 6, 3 (support : la règle graduée 1).'),
+  M('t40', 'gr', 'Vé réglable :', ['*le mouvement d\'entrée est une rotation', '*le mouvement de sortie est une translation', 'le mouvement d\'entrée est une translation', 'le vé de positionnement tourne'], 'On tourne la vis d\'entraînement ; le vé de positionnement monte ou descend.'),
+  M('t41', 'gr', 'Vé réglable : l\'ordre de montage est :', ['*corps → guide → vé → vis d\'entraînement → vis sans tête → écrou', 'écrou → vis sans tête → vis d\'entraînement → vé → guide → corps', 'corps → vis d\'entraînement → guide → vé → vis sans tête → écrou', 'vis d\'entraînement → corps → guide → vé → vis sans tête → écrou'], 'Le corps est le support : on commence par lui.'),
+  M('t42', 'gr', 'Pied à coulisse : l\'ordre de démontage est :', ['*vis de blocage → les deux vis → vernier → cale → règle', 'règle → vernier → cale → les deux vis → vis de blocage', 'cale → vernier → règle → les deux vis → vis de blocage', 'vis de blocage → vernier → règle → cale → les deux vis'], 'Montage : règle graduée (support) → vernier → cale → les deux vis → vis de blocage.'),
   /* dessin de définition */
   M('t43', 'dd', 'En projection européenne, la vue de droite D se place :', ['*à gauche de la vue de face', 'à droite de la vue de face', 'sous la vue de face', 'au-dessus de la vue de face'], 'Elle se projette sur la paroi opposée à l\'œil.'),
   M('t44', 'dd', 'La vue de dessus H se place :', ['*sous la vue de face', 'au-dessus de la vue de face', 'à gauche', 'à droite'], 'Et la vue de gauche G se place à droite de F.'),
@@ -197,11 +197,10 @@ export const units = [
         ]
       },
       {
-        id: 'e3', title: 'Application : l\'étau de bricolage', icon: 'pen', desc: 'Colorier, compléter la nomenclature, rôle de la vis 4.',
+        id: 'e3', title: 'Application : l\'étau de bricolage', icon: 'pen', desc: 'Colorier, rôle et outil des vis à tête fraisée.',
         steps: [
-          L('III – Application', '<p>L\'<b>étau de bricolage</b>, représenté par son dessin d\'ensemble, permet d\'<b>immobiliser des pièces</b> entre ses deux mors. Cet étau peut se fixer temporairement sur le bord d\'une table de travail à l\'aide de la vis <b>(11)</b>.</p><p><b>Travail demandé :</b></p><ol><li>Sur le dessin d\'ensemble, colorier les parties visibles : le mors fixe (3) en <b class="g">vert</b>, la vis de manœuvre (1) en <b class="r">rouge</b> et les plaquettes de serrage (5) en <b style="color:var(--gold-d)">jaune</b>.</li><li>Compléter la nomenclature.</li><li>Donner le rôle de la vis (4).</li><li>Par quel moyen on serre la vis (4) ?</li></ol>'),
+          L('III – Application', '<p>L\'<b>étau de bricolage</b>, représenté par son dessin d\'ensemble, permet d\'<b>immobiliser des pièces</b> entre ses deux mors. Cet étau peut se fixer temporairement sur le bord d\'une table de travail à l\'aide de la vis <b>(11)</b>.</p><p><b>Travail demandé :</b></p><ol><li>Sur le dessin d\'ensemble, colorier les parties visibles : le mors fixe (3) en <b class="g">vert</b>, la vis de manœuvre (1) en <b class="r">rouge</b> et les plaquettes de serrage (5) en <b style="color:var(--gold-d)">jaune</b>.</li><li>Donner le rôle de la vis (4).</li><li>Par quel moyen on serre la vis (4) ?</li></ol>'),
           MECA('etau-bricolage', 'Explore l\'étau de bricolage', '<p>Repère le mors fixe 3, la vis de manœuvre 1, les plaquettes 5, les vis à tête fraisée 4 et la vis de fixation 11. Puis lance le <b>démontage</b>.</p>'),
-          { t: 'pairs', q: 'Complète la nomenclature', pairs: [['Repère 1', 'Vis de manœuvre'], ['Repère 5 (Nb = 2)', 'Plaquette de serrage'], ['Repère 11', 'Vis de fixation'], ['Repère 3', 'Mors fixe']] },
           L('Correction', '<ul><li><b>Rôle de la vis (4)</b> : <b class="r">encastrer la pièce 5 sur 3 et 6</b> (fixer les plaquettes de serrage sur les mors).</li><li><b>Moyen de serrage de la vis (4)</b> : <b class="r">par un tournevis</b> (vis à tête fraisée fendue).</li></ul>'),
           D('t31'),
           L('Avec quoi on la tourne ?', '<p>La <b>désignation</b> donne la forme de la tête : c\'est elle qui indique l\'outil.</p>', { w: 'manoeuvre' }),
@@ -212,16 +211,14 @@ export const units = [
         ]
       },
       {
-        id: 'e4', title: 'Exercice : le mini-étau', icon: 'target', desc: 'Modéliser, colorier, rôles des pièces 1, 4 et 8.',
+        id: 'e4', title: 'Exercice : le mini-étau', icon: 'target', desc: 'Modéliser, colorier, rôle de la goupille, de la plaque et de la vis sans tête.',
         steps: [
           L('Système : mini-étau', '<p>L\'<b>étau de modéliste</b> est un outil employé par les modélistes pour <b>maintenir en position</b> une ou plusieurs pièces entre elles afin de réaliser des opérations diverses telles que : collage, perçage…</p><p><b>Modéliser le système :</b> pièce non maintenue → <b>maintenir en position</b> → pièce maintenue · SS : chaleur, bruit · support : mini-étau.</p><table class="cmp"><tr><td>8</td><td>1</td><td>Goupille 2×14</td></tr><tr><td>7</td><td>1</td><td>Tête de la vis</td></tr><tr><td>6</td><td>1</td><td>Tige filetée M6</td></tr><tr><td>5</td><td>2</td><td>Vis à tête fendue, M3-10</td></tr><tr><td>4</td><td>1</td><td>Plaque</td></tr><tr><td>3</td><td>1</td><td>Mors mobile</td></tr><tr><td>2</td><td>1</td><td>Mors fixe</td></tr><tr><td>1</td><td>1</td><td>Vis sans tête HC, M4-10</td></tr><tr><th>Rp</th><th>Nb</th><th>Désignation</th></tr></table><p class="muted">Échelle 2:1 · format A4.</p>'),
           MECA('mini-etau', 'Le mini-étau en 3D', '<p>Fais la <b>coupe</b> (comme la coupe A-A du dessin), l\'<b>éclaté</b> (comme la question 6), puis le <b>fonctionnement</b>.</p>'),
-          L('Analyse fonctionnelle', '<ol><li>Colorier sur les deux vues avec la même couleur : mors mobile (3) en <b class="r">rouge</b>, mors fixe (2) en <b class="g">vert</b>, tige filetée (6) en <b style="color:var(--primary)">bleu</b>.</li><li>Par quel moyen s\'effectue la manœuvre de la vis (05) ? → <b>Tournevis</b> (vis à tête fendue).</li><li>Rôle de la plaque (4) : <b>positionner (guider) le mors mobile 3</b>.</li><li>Nom et rôle de la pièce (08) : <b>goupille 2×14</b> (Ø 2 mm, longueur 14 mm) : <b>encastrer (lier) la tête 7 avec la tige filetée 6</b>.</li><li>Sur la nomenclature : la pièce (7) est la <b>tête de la vis</b> ; il y a <b>2</b> vis (5).</li><li>Rôle de la pièce (1), vis sans tête HC : <b>empêcher la translation de la tête 7</b> (donc de la tige 6) : la vis peut tourner sans avancer.</li><li>La surface (S) indiquée sur le dessin appartient à la <b>pièce (3)</b>.</li></ol><p>Mouvements : le mors mobile 3 fait une <b>translation</b> ; la tige 6 tourne (<b>rotation</b>).</p>'),
-          { t: 'pairs', q: 'Mini-étau : relie chaque pièce à son rôle', pairs: [['Goupille 8', 'Lier la tête 7 et la tige 6'], ['Vis sans tête 1', 'Empêcher la translation de 7'], ['Plaque 4', 'Positionner le mors mobile 3'], ['Vis 5', 'Fixer la plaque 4 (tournevis)']] },
+          L('Analyse fonctionnelle', '<ol><li>Colorier sur les deux vues avec la même couleur : mors mobile (3) en <b class="r">rouge</b>, mors fixe (2) en <b class="g">vert</b>, tige filetée (6) en <b style="color:var(--primary)">bleu</b>.</li><li>Par quel moyen s\'effectue la manœuvre de la vis (05) ? → <b>Tournevis</b> (vis à tête fendue).</li><li>Rôle de la plaque (4) : <b>positionner (guider) le mors mobile 3</b>.</li><li>Nom et rôle de la pièce (08) : <b>goupille 2×14</b> (Ø 2 mm, longueur 14 mm) : <b>encastrer (lier) la tête 7 avec la tige filetée 6</b>.</li><li>Rôle de la pièce (1), vis sans tête HC : <b>empêcher la translation de la tête 7</b> (donc de la tige 6) : la vis peut tourner sans avancer.</li><li>La surface (S) indiquée sur le dessin appartient à la <b>pièce (3)</b>.</li></ol><p>Mouvements : le mors mobile 3 fait une <b>translation</b> ; la tige 6 tourne (<b>rotation</b>).</p>'),
+          { t: 'pairs', q: 'Mini-étau : relie chaque pièce à son rôle', pairs: [['Goupille', 'Lier la tête de la vis et la tige filetée'], ['Vis sans tête', 'Empêcher la translation de la tête'], ['Plaque', 'Positionner le mors mobile'], ['Vis à tête fendue', 'Fixer la plaque (tournevis)']] },
           D('t19'),
           D('t32'),
-          Q('La surface (S) appartient à…', ['La pièce 3 (mors mobile)', 'La pièce 2 (mors fixe)', 'La pièce 4 (plaque)', 'La pièce 6 (tige filetée)'], 'Elle appartient au mors mobile 3.'),
-          Q('Combien de pièces au total dans le mini-étau ?', ['9', '8', '10', '7'], '8 repères, mais 2 vis (5) : on additionne la colonne Nb → 9 pièces.'),
           F('Mini-étau : FG, MOE, MOS ?', 'Maintenir en position · pièces non maintenues → pièces maintenues.')
         ]
       },
@@ -233,7 +230,7 @@ export const units = [
           L('Répondre « rôle de la pièce »', '<p>La méthode : <b>un verbe + la ou les pièces</b>.</p><table class="cmp"><tr><td><b>Goupille</b></td><td>Lier deux pièces (elles tournent ensemble)</td></tr><tr><td><b>Vis sans tête</b></td><td>Empêcher la translation d\'une pièce</td></tr><tr><td><b>Vis de fixation</b></td><td>Fixer (encastrer) une pièce sur une autre</td></tr><tr><td><b>Plaque, glissière</b></td><td>Guider une pièce en translation</td></tr></table><p>Le jour du devoir, regarde le dessin et écris toujours les <b>repères</b> des pièces concernées : « lier (6) et (7) ».</p>'),
           D('t33'),
           TF('Dans un étau, le mouvement de sortie du mors mobile est une rotation.', false, 'C\'est une translation.'),
-          Q('Le rôle d\'une goupille est en général de…', ['Lier deux pièces', 'Guider une pièce', 'Mesurer une pièce', 'Chauffer une pièce'], 'Exemple : la goupille 8 lie la tête 7 et la tige 6.')
+          Q('Le rôle d\'une goupille est en général de…', ['Lier deux pièces', 'Guider une pièce', 'Mesurer une pièce', 'Chauffer une pièce'], 'Exemple : dans le mini-étau, la goupille lie la tête de la vis et la tige filetée.')
         ]
       },
       { id: 'e6', title: 'Défi : dessin d\'ensemble', icon: 'trophy', boss: true, desc: 'Formats, cartouche, nomenclature, outils, rôles.', from: ['e1', 'e2', 'e3', 'e4', 'e5'], tag: 'de', n: 12 }
@@ -251,7 +248,7 @@ export const units = [
           L('Problématique', '<p>Dans le cadre de la <b>maintenance annuelle</b> du matériel du labo de technologie, on se propose de vérifier le bon fonctionnement des pièces des étaux de serrage disponibles.</p><p>Pour mener à bien cette opération de maintenance, et en vous aidant du dessin d\'ensemble de l\'étau, <b>proposer un ordre de démontage</b>.</p><p><b>Hypothèses :</b> 5 – 4 – 6 – 3 – 2 – 1</p>'),
           MECA('etau-serrage', 'Vérification des hypothèses', '<p>En se servant du matériel fourni (clés, chasse-goupille…), démonter l\'étau de serrage. Lance le <b>démontage pas à pas</b>.</p>', 'demontage', 'Démonter l\'étau de serrage'),
           L('Résultat', '<p><b>Vérification :</b> 6 – SE (3, 4, 5) – 5 – 4 – 3 – 2 – 1</p><p>L\'hypothèse est <b class="r">partiellement validée</b> : on ne peut pas enlever l\'axe 5 en premier, il faut d\'abord chasser la <b>goupille 6</b> puis dévisser tout le <b>sous-ensemble SE (3, 4, 5)</b>.</p>'),
-          { t: 'order', q: 'Remets l\'ordre de démontage validé', items: ['6 : la goupille', 'SE (3, 4, 5) : on dévisse', '5 : l\'axe', '4 : le levier', '2 : le mors', '1 : il reste le socle'] },
+          { t: 'order', q: 'Remets l\'ordre de démontage validé', items: ['La goupille', 'Le sous-ensemble SE : on le dévisse', 'L\'axe', 'Le levier', 'Le mors', 'Il reste le socle'] },
           D('t37'),
           D('t38')
         ]
@@ -276,7 +273,7 @@ export const units = [
           L('2. Le graphe de démontage', '<p>C\'est la <b>succession logique, méthodique</b>, des opérations à accomplir pour <b>séparer</b> les organes et les pièces du système.</p><ul><li>Utiliser et suivre le <b>plan de démontage</b> (lorsqu\'il existe).</li><li>Établir, lorsqu\'il n\'est pas évident, le plan de démontage <b>par écrit</b> après consultation des dessins et/ou en observant le mécanisme.</li></ul><table class="cmp"><tr><th>Ordre de démontage</th><th>1</th><th>2</th><th>3</th><th>Consignes</th><th>Outillage</th></tr><tr><td>(2)</td><td>✕</td><td></td><td></td><td>Serré (2) sur étau</td><td>Pince</td></tr><tr><td>(1)</td><td></td><td>✕</td><td></td><td></td><td>Tournevis</td></tr><tr><td>(3)</td><td></td><td></td><td>✕</td><td></td><td></td></tr></table><p class="muted">Exemple de présentation d\'un graphe de démontage.</p>'),
           L('Le graphe de démontage de l\'étau de serrage', '<p>Avance ligne par ligne.</p>', { w: 'tableDem', wo: { g: 'serrage' } }),
           L('Les sous-ensembles indépendants', '<p>L\'ensemble E de l\'étau de serrage est formé par :</p><ul><li>un <b>support</b> : le <b>socle 1</b> ;</li><li>un <b>sous-ensemble SE (3, 4, 5)</b> : vis de manœuvre, levier, axe.</li></ul>'),
-          { t: 'pairs', q: 'Étau de serrage : quel matériel pour quelle pièce ?', pairs: [['Goupille 6', 'Pointeau + maillet'], ['Axe 5', 'Une pince'], ['SE (3,4,5)', 'Manœuvrer (dévisser)'], ['Mors 2', 'Enlever']] },
+          { t: 'pairs', q: 'Étau de serrage : quel matériel pour quelle pièce ?', pairs: [['La goupille', 'Pointeau + maillet'], ['L\'axe', 'Une pince'], ['Le sous-ensemble SE', 'Manœuvrer (dévisser)'], ['Le mors', 'Enlever']] },
           D('t39'),
           TF('« Manœuvrer » une pièce, c\'est la faire tourner (visser ou dévisser).', true, 'Manœuvrer : rotation. Enlever : translation.')
         ]
@@ -291,7 +288,7 @@ export const units = [
           MECA('ve-reglable', 'Démonte le vé réglable', '<p>Vérifie l\'ordre en 3D.</p>', 'demontage', 'Démonter pas à pas'),
           D('t40'),
           D('t41'),
-          { t: 'order', q: 'Vé réglable : ordre de montage', items: ['1 : corps (support)', '3 : guide', '4 : vé de positionnement', '2 : vis d\'entraînement', '5 : vis sans tête', '6 : écrou'] }
+          { t: 'order', q: 'Vé réglable : ordre de montage', items: ['Le corps (support)', 'Le guide', 'Le vé de positionnement', 'La vis d\'entraînement', 'La vis sans tête', 'L\'écrou'] }
         ]
       },
       {
@@ -302,7 +299,7 @@ export const units = [
           L('Graphe de démontage', '', { w: 'tableDem', wo: { g: 'pied' } }),
           L('Graphe de montage', '<p>Support : la <b>règle graduée 1</b>.</p>', { w: 'graphe', wo: { g: 'pied' } }),
           D('t42'),
-          { t: 'order', q: 'Pied à coulisse : ordre de démontage', items: ['3 : vis de blocage', '5 : vis', '6 : vis', '2 : vernier', '4 : cale', '1 : règle graduée'] }
+          { t: 'order', q: 'Pied à coulisse : ordre de démontage', items: ['La vis de blocage', 'Les deux vis', 'Le vernier', 'La cale', 'Il reste la règle graduée'] }
         ]
       },
       { id: 'g6', title: 'Défi : les graphes', icon: 'trophy', boss: true, desc: 'Montage, démontage, sous-ensembles.', from: ['g1', 'g2', 'g3', 'g4', 'g5'], tag: 'gr', n: 10 }
@@ -380,8 +377,8 @@ export const units = [
           L('Exercice 02 · Dispositif de serrage', '<p><b>Présentation :</b> ce dispositif permet de <b>bloquer une pièce afin de la percer</b>. La rotation de la vis de manœuvre (4) par la manette (1) permet la translation du coulisseau (5) assurant le pivotement de la bride (11) autour de l\'axe (10) permettant le serrage de la pièce à percer.</p><table class="cmp"><tr><td>13</td><td>Anneau élastique pour arbre 10×1</td><td>7</td><td>Axe</td></tr><tr><td>12</td><td>Anneau élastique pour arbre 10×1</td><td>6</td><td>Galet</td></tr><tr><td>11</td><td>Bride</td><td>5</td><td>Coulisseau</td></tr><tr><td>10</td><td>Axe</td><td>4</td><td>Vis de manœuvre</td></tr><tr><td>9</td><td>Chape</td><td>3</td><td>Anneau élastique pour arbre 14×2</td></tr><tr><td>8</td><td>Rondelle</td><td>2</td><td>Support</td></tr><tr><td></td><td></td><td>1</td><td>Manette</td></tr></table><p class="muted">Échelle 1:1.</p>'),
           MECA('dispositif-serrage', 'Le dispositif de serrage en 3D', '<p>Lance le <b>fonctionnement</b> : la manette tourne, le coulisseau avance, la bride pivote et serre la pièce.</p>', 'use', 'Voir le serrage'),
           L('Analyse fonctionnelle', '<ol><li>Colorier en <b class="r">rouge</b> la bride (11) sur le dessin d\'ensemble.</li><li>Compléter le dessin de définition de la bride (11) : la <b>vue de droite</b> et la <b>vue de dessus en coupe B-B</b>.</li><li>Colorier en <b style="color:var(--primary)">bleu</b> la chape (9).</li><li>Compléter le dessin de définition de la chape (9) : la <b>vue de gauche</b> et la <b>vue de dessus</b>.</li></ol><p>Astuce : ouvre l\'atelier 3D, touche la bride 11 ou la chape 9, puis utilise les boutons <b>Face</b>, <b>Dessus</b>, <b>Gauche</b> pour voir chaque vue.</p>'),
-          Q('Dans le dispositif de serrage, le mouvement du coulisseau (5) est…', ['Une translation', 'Une rotation', 'Un pivotement', 'Aucun'], 'La vis 4 tourne, le coulisseau 5 avance : translation.'),
-          Q('La bride (11) pivote autour de…', ['L\'axe 10', 'L\'axe 7', 'La vis 4', 'La manette 1'], 'Elle pivote autour de l\'axe 10 et serre la pièce.')
+          Q('Dans le dispositif de serrage, le mouvement du coulisseau est…', ['Une translation', 'Une rotation', 'Un pivotement', 'Aucun'], 'La vis de manœuvre tourne, le coulisseau avance : translation.'),
+          Q('Dans le dispositif de serrage, la bride…', ['Pivote autour d\'un axe', 'Tourne avec la manette', 'Avance en translation', 'Reste immobile'], 'Le coulisseau la pousse : elle pivote autour de son axe et serre la pièce à percer.')
         ]
       },
       { id: 'v7', title: 'Défi : dessin de définition', icon: 'trophy', boss: true, desc: 'Vues, coupe, filetage, encombrement.', from: ['v1', 'v2', 'v3', 'v4', 'v5', 'v6'], tag: 'dd', n: 10 }
@@ -431,8 +428,8 @@ export const bank = [
   ['de', 'Le symbole (cône + cercles) du cartouche indique :', ['La projection européenne', 'L\'échelle', 'Le format', 'La matière']],
   ['gr', 'Sur l\'ordonnée d\'un graphe de montage, on trouve :', ['Les composants', 'L\'ordre de montage', 'Les outils', 'Le temps']],
   ['gr', 'Le support de montage est tracé en :', ['Trait continu fort', 'Trait interrompu', 'Trait mixte', 'Pointillés']],
-  ['gr', 'Étau de serrage : le support de l\'ensemble E est :', ['Le socle 1', 'Le mors 2', 'La vis 3', 'La goupille 6']],
-  ['gr', 'Étau de serrage : le support du sous-ensemble SE est :', ['La vis de manœuvre 3', 'Le levier 4', 'L\'axe 5', 'Le socle 1']],
+  ['gr', 'Étau de serrage : le support de l\'ensemble E est :', ['Le socle', 'Le mors', 'La vis de manœuvre', 'La goupille']],
+  ['gr', 'Étau de serrage : le support du sous-ensemble SE est :', ['La vis de manœuvre', 'Le levier', 'L\'axe', 'Le socle']],
   ['gr', '« Enlever » une pièce correspond à un mouvement de :', ['Translation', 'Rotation', 'Pivotement', 'Vissage']],
   ['dd', 'La vue de dessus se place :', ['Sous la vue de face', 'Au-dessus de la vue de face', 'À gauche', 'À droite']],
   ['dd', 'La vue de gauche se place :', ['À droite de la vue de face', 'À gauche de la vue de face', 'Sous la vue de face', 'Au-dessus']],
