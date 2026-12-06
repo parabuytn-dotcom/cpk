@@ -1,0 +1,14 @@
+{
+  "name": "pingo-duels",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "node ../scripts/export-server.mjs",
+    "dev": "npm run data && wrangler dev",
+    "deploy": "npm run data && wrangler deploy",
+    "test": "npm run data && node test/sim.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.40.0"
+  }
+}

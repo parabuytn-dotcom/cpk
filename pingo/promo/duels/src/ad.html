@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ar"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Fredoka; src: url('../../../node_modules/@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2') format('woff2'); font-weight: 300 700; }
+@font-face { font-family: Nunito; src: url('../../../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2'); font-weight: 200 1000; }
+@font-face { font-family: Cairo; src: url('cairo-arabic-900-normal.woff2') format('woff2'); font-weight: 900; }
+@font-face { font-family: Cairo; src: url('cairo-arabic-800-normal.woff2') format('woff2'); font-weight: 800; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #fff; }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Nunito, sans-serif; color: #13214A; background: radial-gradient(circle at 50% 30%, #F4F8FF, #E6EEFF); }
+#stage::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(#C9D7F5 2.2px, transparent 2.4px); background-size: 46px 46px; opacity: .55; }
+.abs { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+.ar { font-family: Cairo, Fredoka, sans-serif; font-weight: 900; direction: rtl; white-space: nowrap; line-height: 1.25; }
+.word { font-family: Fredoka, sans-serif; font-weight: 700; white-space: nowrap; }
+.phone { width: 560px; height: 1170px; border-radius: 74px; background: #0E1633; padding: 22px; box-shadow: 0 60px 120px -40px rgba(14,22,51,.6), inset 0 0 0 4px #2A3768; }
+.screen { width: 100%; height: 100%; border-radius: 54px; overflow: hidden; position: relative; background: #EEF4FF; }
+.screen img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.notch { position: absolute; left: 50%; top: 34px; width: 150px; height: 40px; margin-left: -75px; border-radius: 30px; background: #0E1633; z-index: 3; }
+.tag { font-family: Cairo, Fredoka; font-weight: 900; direction: rtl; font-size: 58px; padding: 10px 36px 16px; border-radius: 30px; background: #fff; box-shadow: 0 14px 0 rgba(19,33,74,.12), 0 30px 60px -30px rgba(19,33,74,.45); white-space: nowrap; display: flex; align-items: center; gap: 18px; }
+.tag svg { flex: none; }
+.cap { font-family: Cairo; font-weight: 900; direction: rtl; font-size: 66px; text-align: center; white-space: nowrap; line-height: 1.3; padding: 4px 40px 16px; border-radius: 40px; background: rgba(14,22,51,.62); color: #fff; text-shadow: 0 5px 0 rgba(0,0,0,.35), 0 0 24px rgba(0,0,0,.35); }
+.cap span { opacity: .55; transition: none; }
+.cap span.on { opacity: 1; color: #FFD043; }
+.notif { width: 940px; border-radius: 44px; background: rgba(255,255,255,.97); padding: 28px 32px; display: flex; gap: 26px; align-items: center; box-shadow: 0 40px 90px -30px rgba(14,22,51,.55); }
+.notif .ic { width: 110px; height: 110px; border-radius: 30px; flex: none; display: grid; place-items: center; background: linear-gradient(135deg, #8B5CF6, #FF5A5F); }
+.notif b { font-family: Fredoka; font-weight: 650; font-size: 46px; display: block; }
+.notif p { font-size: 36px; font-weight: 700; color: #5B6890; margin-top: 4px; }
+.card { min-width: 290px; padding: 0 34px; height: 340px; white-space: nowrap; border-radius: 48px; background: #fff; display: grid; justify-items: center; align-content: center; gap: 16px; box-shadow: 0 18px 0 rgba(19,33,74,.1), 0 50px 100px -40px rgba(19,33,74,.6); }
+.card .ic { width: 150px; height: 150px; border-radius: 42px; display: grid; place-items: center; }
+.card b { font-family: Cairo; font-weight: 900; font-size: 52px; direction: rtl; }
+.icon { width: 340px; height: 340px; border-radius: 86px; background: linear-gradient(160deg, #4D82FF, #1E4FD6); box-shadow: 0 22px 0 #163C9E, 0 50px 90px -30px rgba(30,79,214,.7); display: grid; place-items: center; }
+.pill { font-family: Fredoka; font-weight: 650; font-size: 54px; color: #fff; background: #13214A; border-radius: 999px; padding: 22px 46px; white-space: nowrap; }
+.bubble { font-family: Cairo; font-weight: 900; direction: rtl; font-size: 64px; background: #fff; border: 5px solid #13214A; border-radius: 44px; padding: 6px 40px 14px; white-space: nowrap; box-shadow: 0 12px 0 #13214A; }
+.gem { width: 90px; height: 90px; }
+</style></head>
+<body><div id="stage"></div>
+<script>
+const PENG = `<svg viewBox="0 0 120 138" width="100%" height="100%"><g>
+  <g class="feet"><ellipse cx="45" cy="127" rx="11" ry="5" fill="#FF9A2E"/><ellipse cx="75" cy="127" rx="11" ry="5" fill="#FF9A2E"/></g>
+  <g class="wl"><ellipse cx="20" cy="86" rx="9" ry="24" fill="#1B2A55" transform="rotate(18 20 86)"/></g>
+  <g class="wr"><ellipse cx="100" cy="86" rx="9" ry="24" fill="#1B2A55" transform="rotate(-18 100 86)"/></g>
+  <ellipse cx="60" cy="78" rx="41" ry="50" fill="#1B2A55"/><ellipse cx="60" cy="88" rx="29" ry="37" fill="#fff"/>
+  <path d="M30 70 Q60 84 90 70 L90 79 Q60 93 30 79 Z" fill="#FF4D5E"/><path d="M78 80 l9 22 l-10 -2 z" fill="#E43A4C"/>
+  <g class="eyes"><circle cx="47" cy="49" r="10" fill="#fff"/><circle cx="73" cy="49" r="10" fill="#fff"/><circle cx="48" cy="50" r="5.5" fill="#0E1633"/><circle cx="74" cy="50" r="5.5" fill="#0E1633"/><circle cx="50" cy="47" r="1.8" fill="#fff"/><circle cx="76" cy="47" r="1.8" fill="#fff"/></g>
+  <ellipse cx="34" cy="62" rx="6" ry="4" fill="#FF8FA3" opacity=".6"/><ellipse cx="86" cy="62" rx="6" ry="4" fill="#FF8FA3" opacity=".6"/>
+  <path d="M51 58 L69 58 L60 68 Z" fill="#FF9A2E"/><path class="beak" d="M53 63 L67 63 L60 71 Z" fill="#E07A12"/></g></svg>`;
+const ICON_SVG = (s) => `<svg viewBox="0 0 120 138" width="${s}" height="${s * 1.15}"><ellipse cx="60" cy="78" rx="41" ry="50" fill="#1B2A55"/><ellipse cx="60" cy="88" rx="29" ry="37" fill="#fff"/><path d="M30 70 Q60 84 90 70 L90 79 Q60 93 30 79 Z" fill="#FF4D5E"/><circle cx="47" cy="49" r="10" fill="#fff"/><circle cx="73" cy="49" r="10" fill="#fff"/><circle cx="48" cy="50" r="5.5" fill="#0E1633"/><circle cx="74" cy="50" r="5.5" fill="#0E1633"/><path d="M51 58 L69 58 L60 68 Z" fill="#FF9A2E"/></svg>`;
+const ic = (d, s = 64, c = '#fff', w = 2.4) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const P = {
+  swords: '<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5L18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4M7 17l-3 3M3 19l2 2"/>',
+  gem: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21L8 9l4-6 4 6z"/>',
+  clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  chest: '<rect x="3" y="10" width="18" height="10" rx="2"/><path d="M3 10a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5"/><path d="M10 13h4v3h-4z"/>',
+  half: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+  rocket: '<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M9 15l-3-3c1-3 4-8 12-9-1 8-6 11-9 12z"/><circle cx="15" cy="9" r="1.6"/>'
+};
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const k = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (x) => 1 - Math.pow(1 - x, 3);
+const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x) => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const elastic = (x) => (x === 0 || x === 1 ? x : Math.pow(2, -10 * x) * Math.sin((x * 10 - 0.75) * (2 * Math.PI / 3)) + 1);
+const lerp = (a, b, x) => a + (b - a) * x;
+const stage = document.getElementById('stage');
+const el = (html, cls = '') => { const d = document.createElement('div'); d.className = 'abs ' + cls; d.innerHTML = html; stage.appendChild(d); return d; };
+const put = (d, { x = 0, y = 0, s = 1, r = 0, o = 1, sx, sy, ry = 0 } = {}) => {
+  d.style.opacity = o; d.style.display = o <= 0.001 ? 'none' : 'block';
+  d.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) perspective(1600px) rotateY(${ry}deg) rotate(${r}deg) scale(${sx ?? s}, ${sy ?? s})`;
+};
+const W = 1080, H = 1920, CX = W / 2, CY = H / 2;
+const disc = () => { const d = el(''); d.style.cssText += 'width:10px;height:10px;border-radius:50%;'; return d; };
+function circle(d, t, a, b, color, cx, cy, out) {
+  const R = eio(k(t, a, b)) * 4600;
+  d.style.background = color; d.style.width = d.style.height = R + 'px';
+  put(d, { x: cx, y: cy, o: t >= a && !(out && t > out) ? 1 : 0 });
+}
+function pengPose(node, t, { wave = 0, talk = 0 } = {}) {
+  const wr = node.querySelector('.wr'), wl = node.querySelector('.wl'), beak = node.querySelector('.beak'), eyes = node.querySelector('.eyes');
+  wr.setAttribute('transform', `rotate(${-wave * (20 + 22 * Math.sin(t * 14))} 96 68)`);
+  wl.setAttribute('transform', `rotate(${wave * 0.4 * (10 + 10 * Math.sin(t * 14 + 1))} 24 68)`);
+  beak.setAttribute('transform', `translate(0 ${talk ? 3 * Math.abs(Math.sin(t * 22)) : 0})`);
+  const bl = (t % 2.3) > 2.18 ? 0.1 : 1;
+  eyes.setAttribute('transform', `translate(0 ${49 * (1 - bl)}) scale(1 ${bl})`);
+}
+
+/* ---------- éléments ---------- */
+const bg = [disc(), disc(), disc(), disc(), disc()];
+const peng = el(`<div style="width:400px;height:460px">${PENG}</div>`);
+const h1 = el('<span class="ar" style="font-size:170px">غدوة دوفوار؟</span>');
+const h2 = el('<span class="ar" style="font-size:120px;color:#FF5A5F">و ما راجعتش؟!</span>');
+const bub = el('<div class="bubble">ما تخافش، عندي الجديد!</div>');
+const news = el('<div style="display:grid;justify-items:center;gap:0"><span class="word" style="font-size:210px;color:#fff;text-shadow:0 12px 0 rgba(0,0,0,.18)">Pingo</span><span class="ar" style="font-size:120px;color:#fff">جاب الجديد!</span></div>');
+const sparks = [0, 1, 2, 3, 4, 5].map((i) => el(`<div style="width:70px;height:70px"><svg viewBox="0 0 24 24" width="100%" height="100%"><path fill="${['#FFC531', '#fff', '#FF8A1F', '#1FBF75', '#fff', '#FFC531'][i]}" d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></svg></div>`));
+/* duels */
+const duelTitle = el(`<div style="display:flex;align-items:center;gap:28px"><span style="width:150px;height:150px;border-radius:44px;background:#fff;display:grid;place-items:center;box-shadow:0 12px 0 rgba(0,0,0,.15)">${ic(P.swords, 96, '#E8590C', 2.4)}</span><span class="ar" style="font-size:118px;color:#fff;text-shadow:0 8px 0 rgba(0,0,0,.18)">تحدّى صاحبك</span></div>`);
+const phone = el(`<div class="phone"><div class="notch"></div><div class="screen">${['invite', 'question', 'answer', 'win', 'ia'].map((n) => `<img data-n="${n}" src="app-${n}.png">`).join('')}</div></div>`);
+const imgs = Object.fromEntries([...phone.querySelectorAll('img')].map((i) => [i.dataset.n, i]));
+const toast = el(`<div class="notif"><div class="ic">${ic(P.swords, 64)}</div><div><b>Yasmine te défie !</b><p>SVT · 50 gemmes en jeu</p></div></div>`);
+const tagQ = el(`<div class="tag">${ic(P.list, 64, '#2F6BFF')}<span>8 أسئلة</span></div>`);
+const tagT = el(`<div class="tag">${ic(P.clock, 64, '#FF5A5F')}<span>15 ثانية</span></div>`);
+const tagW = el(`<div class="tag" style="font-size:66px;background:#13214A;color:#fff">${ic(P.gem, 72, '#45C8FF')}<span>الربّاح ياخو الجواهر الكل!</span></div>`);
+const gems = Array.from({ length: 22 }, (_, i) => el(`<div class="gem">${ic(P.gem, 90, ['#45C8FF', '#0B9FD8', '#8BE0FF'][i % 3], 2.2)}</div>`));
+/* IA */
+const iaTitle = el(`<div style="display:flex;align-items:center;gap:26px"><span style="width:150px;height:150px;border-radius:44px;background:#fff;display:grid;place-items:center;box-shadow:0 12px 0 rgba(0,0,0,.15)">${ic(P.sparkle, 96, '#8B5CF6', 2.2)}</span><span class="word" style="font-size:150px;color:#fff;text-shadow:0 8px 0 rgba(0,0,0,.18)">Pingo IA</span></div>`);
+const tagC = el(`<div class="tag">${ic(P.book, 64, '#8B5CF6')}<span>يعرف الكورات الكل</span></div>`);
+const tagA = el(`<div class="tag">${ic(P.sparkle, 64, '#2F6BFF')}<span>جاوبك على كل شي</span></div>`);
+const tagP = el(`<div class="tag">${ic(P.camera, 64, '#FF8A1F')}<span>صوّر التمرين</span></div>`);
+const flash = el('<div style="width:1080px;height:1920px;background:#fff"></div>');
+/* bonus */
+const boxTitle = el('<span class="ar" style="font-size:112px;color:#fff;text-shadow:0 8px 0 rgba(0,0,0,.18)">و كل نهار...</span>');
+const cards = [['صندوق هدية', P.chest, 'linear-gradient(160deg,#FFD36B,#F29A1F)'], ['جوكير', P.half, 'linear-gradient(160deg,#FFB366,#FF6B1F)'], ['بوست XP', P.rocket, 'linear-gradient(160deg,#C084FC,#8B5CF6)']]
+  .map(([t, p, g]) => el(`<div class="card"><span class="ic" style="background:${g}">${ic(p, 92)}</span><b>${t}</b></div>`));
+const plus = el(`<div class="tag" style="font-size:78px;color:#0B9FD8;direction:ltr;font-family:Fredoka">${ic(P.gem, 76, '#0B9FD8')}+25</div>`);
+const x2 = el('<div class="tag" style="font-size:78px;color:#8B5CF6;direction:ltr;font-family:Fredoka">XP ×2</div>');
+/* fin */
+const endIcon = el(`<div class="icon">${ICON_SVG(215)}</div>`);
+const logo = el('<span class="word" style="font-size:220px;color:#2F6BFF;text-shadow:0 14px 0 rgba(30,79,214,.25)">Pingo</span>');
+const t1 = el('<span class="ar" style="font-size:96px;color:#2F6BFF">راجع</span>');
+const t2 = el('<span class="ar" style="font-size:96px;color:#FF8A1F">العب</span>');
+const t3 = el('<span class="ar" style="font-size:84px;color:#13214A">و ولّي الأوّل في القسم!</span>');
+const url = el('<div class="pill">pingo-revisions.vercel.app</div>');
+const free = el('<span class="ar" style="font-size:52px;color:#5B6890;font-weight:800">مجاني · iPhone و Android</span>');
+const pengEnd = el(`<div style="width:280px;height:322px">${PENG}</div>`);
+/* sous-titres (mots minutés par la synthèse vocale) */
+const WORDS = [["يا",0.137],["جماعة!",0.36],["غدوة",0.96],["عندكم",1.253],["دوفوار",1.6],["و",1.96],["ما",2.04],["راجعتوش؟",2.2],["ما",3.16],["تخافوش،",3.28],["بينڨو",4.08],["جاب",4.52],["حاجات",4.68],["جديدة!",5.04],["توّا",5.88],["تنجم",6.16],["تتحدّى",6.44],["صاحبك",6.92],["في",7.24],["دويل:",7.32],["ثمنية",8.04],["أسئلة،",8.48],["خمسطاش",9.08],["ثانية",9.52],["لكل",9.84],["سؤال.",10.28],["اللي",10.84],["يجاوب",11.04],["صحيح",11.36],["و",11.76],["أسرع،",11.96],["ياخو",12.48],["الجواهر",12.76],["الكل!",13.2],["و",13.96],["زيد",14.16],["عندك",14.36],["بينڨو",14.8],["IA،",15.12],["يعرف",15.64],["الكورات",16],["الكل.",16.4],["اسألو",17.12],["على",17.44],["أي",17.6],["حاجة،",17.88],["و",18.36],["إلا",18.48],["صوّر",18.88],["التمرين",19.2],["و",19.64],["هو",19.76],["يفسّرهولك.",19.92],["و",20.96],["كل",21.12],["نهار",21.4],["عندك",21.64],["صندوق",22.12],["هدية،",22.4],["جوكير،",22.92],["و",23.68],["بوست",23.84],["يضاعفلك",24.08],["الـ",24.56],["XP.",24.72]];
+const LINES = [[0, 2], [2, 5], [5, 8], [8, 10], [10, 14], [14, 18], [18, 20], [20, 22], [22, 26], [26, 31], [31, 34], [34, 39], [39, 42], [42, 46], [46, 50], [50, 53], [53, 57], [57, 60], [60, 65]];
+const capBox = el('', 'cap');
+const lineEnd = (li) => (LINES[li + 1] ? WORDS[LINES[li + 1][0]][1] - 0.05 : 25.6);
+let curLine = -1;
+function caption(t) {
+  const li = LINES.findIndex((l, i) => t >= WORDS[l[0]][1] - 0.08 && t < lineEnd(i));
+  if (li !== curLine) {
+    curLine = li;
+    capBox.innerHTML = li < 0 ? '' : WORDS.slice(LINES[li][0], LINES[li][1]).map((w) => `<span>${w[0]}</span> `).join('');
+  }
+  if (li < 0) { put(capBox, { o: 0 }); return; }
+  [...capBox.children].forEach((s, i) => s.classList.toggle('on', t >= WORDS[LINES[li][0] + i][1] - 0.04));
+  const pop = k(t, WORDS[LINES[li][0]][1] - 0.08, WORDS[LINES[li][0]][1] + 0.08);
+  put(capBox, { x: CX, y: 1735, s: 0.92 + 0.08 * eo(pop), o: 1 });
+}
+
+function render(t) {
+  /* --- S1 : accroche (0 → 5.85) --- */
+  {
+    const drop = k(t, 0.0, 0.45), land = k(t, 0.45, 0.85), leave = k(t, 3.9, 4.25);
+    const y = t < 0.45 ? lerp(-300, 1240, eio(drop) * eio(drop)) : 1240;
+    const sq = t < 0.45 ? 1 : 1 + 0.16 * Math.sin(land * Math.PI) * (1 - land) * 2.2;
+    put(peng, { x: 300, y: y + 230 * sq - 230 + eo(leave) * 1200, sx: 2 - sq, sy: sq, r: leave * 20 - 4, o: t < 4.3 ? 1 : 0 });
+    pengPose(peng, t, { wave: t > 0.5 && t < 1.6 ? 1 : 0, talk: (t > 0.1 && t < 0.7) || (t > 3.15 && t < 4.0) });
+    const out = k(t, 3.85, 4.1);
+    const a = k(t, 0.92, 1.22), b2 = k(t, 2.15, 2.45);
+    put(h1, { x: CX, y: 520 - (1 - eo(a)) * 80 - out * 200, s: back(a), r: (1 - a) * -8, o: a > 0 ? 1 - out : 0 });
+    put(h2, { x: CX + (t > 2.5 && t < 3.2 ? Math.sin(t * 60) * 8 : 0), y: 720 - out * 200, s: back(b2), r: (1 - b2) * 10, o: b2 > 0 ? 1 - out : 0 });
+    const bb = k(t, 3.2, 3.45);
+    put(bub, { x: 620, y: 1010, s: back(bb) * (1 - out), o: bb > 0 && out < 1 ? 1 : 0 });
+    circle(bg[0], t, 4.0, 4.45, '#2F6BFF', 300, 1300, 6.3);
+    const n = k(t, 4.1, 4.45), nOut = k(t, 5.7, 5.95);
+    put(news, { x: CX, y: CY - 80 - nOut * 300, s: elastic(n) * (1 - nOut * 0.5), r: (1 - n) * -12, o: n > 0 && nOut < 1 ? 1 - nOut : 0 });
+    sparks.forEach((s, i) => { const q = k(t, 4.2 + i * 0.05, 5.4), ang = (i / 6) * Math.PI * 2 + 0.3; put(s, { x: CX + Math.cos(ang) * (260 + q * 260), y: CY - 80 + Math.sin(ang) * (220 + q * 260), s: Math.sin(q * Math.PI) * 1.7, r: q * 200, o: q > 0 && q < 1 ? 1 : 0 }); });
+  }
+  /* --- S2 : duels (5.85 → 13.95) --- */
+  {
+    circle(bg[1], t, 5.85, 6.25, '#FF5A5F', 900, 300, 14.4);
+    if (t > 5.85) bg[1].style.background = 'linear-gradient(160deg,#FF5A5F,#8B5CF6 70%)';
+    const a = k(t, 6.3, 6.65), out = k(t, 13.7, 13.95);
+    put(duelTitle, { x: CX, y: 210 - (1 - eo(a)) * 60, s: back(a), o: a > 0 && out < 1 ? 1 - out : 0 });
+  }
+  /* --- le téléphone (6.0 → 20.9) --- */
+  {
+    const inn = k(t, 6.0, 6.6), mid = k(t, 13.8, 14.4), out = k(t, 20.7, 21.05);
+    const x = CX + (1 - eo(inn)) * 900, ry = (1 - eo(inn)) * -45 + Math.sin(t * 1.3) * 4;
+    put(phone, { x, y: 1020 + Math.sin(t * 2) * 8, ry, r: (1 - eo(inn)) * 12 + 2 * Math.sin(t * 0.9) - Math.sin(mid * Math.PI) * 8, s: 0.92 * (1 - Math.sin(mid * Math.PI) * 0.08) * (1 - out * 0.4), o: t > 6 && out < 1 ? 1 - out : 0 });
+    const show = (n, a) => { const q = eio(k(t, a, a + 0.3)); imgs[n].style.transform = `translateX(${(1 - q) * 100}%)`; imgs[n].style.display = t >= a ? 'block' : 'none'; };
+    show('invite', 0); show('question', 8.0); show('answer', 9.95); show('win', 10.85); show('ia', 14.2);
+  }
+  {
+    const a = k(t, 6.7, 7.05), out = k(t, 7.9, 8.2);
+    put(toast, { x: CX, y: lerp(-200, 470, back(a)) - eo(out) * 700, o: a > 0 && out < 1 ? 1 : 0 });
+    const q = k(t, 8.04, 8.35), tt = k(t, 9.08, 9.4), tOut = k(t, 10.6, 10.85);
+    put(tagQ, { x: 270, y: 470 + Math.sin(t * 3) * 6, s: back(q), r: -5, o: q > 0 && tOut < 1 ? 1 - tOut : 0 });
+    put(tagT, { x: 820, y: 1560 + Math.sin(t * 3 + 1) * 6, s: back(tt) * (1 + 0.05 * Math.sin(t * 12) * (t > 9.4 ? 1 : 0)), r: 5, o: tt > 0 && tOut < 1 ? 1 - tOut : 0 });
+    const w = k(t, 12.45, 12.8), wOut = k(t, 13.7, 13.95);
+    put(tagW, { x: CX, y: 420, s: back(w), r: -2, o: w > 0 && wOut < 1 ? 1 - wOut : 0 });
+    gems.forEach((g, i) => { const st = 12.7 + (i % 11) * 0.05, f = k(t, st, st + 1.2); const gx = 80 + ((i * 397) % 920); put(g, { x: gx, y: -100 + eio(f) * (1500 + (i % 5) * 120), r: f * (i % 2 ? 260 : -260), s: 0.8 + (i % 3) * 0.25, o: f > 0 && f < 1 && t < 14.1 ? 1 : 0 }); });
+  }
+  /* --- S3 : Pingo IA (13.95 → 20.9) --- */
+  {
+    circle(bg[2], t, 13.95, 14.35, '#2F6BFF', 150, 1700, 21.4);
+    if (t > 13.95) bg[2].style.background = 'linear-gradient(160deg,#8B5CF6,#2F6BFF 70%)';
+    const a = k(t, 14.75, 15.1), out = k(t, 20.65, 20.95);
+    put(iaTitle, { x: CX, y: 210 - (1 - eo(a)) * 60, s: back(a), o: a > 0 && out < 1 ? 1 - out : 0 });
+    const c = k(t, 15.95, 16.25), qq = k(t, 17.1, 17.4), p = k(t, 18.85, 19.15);
+    put(tagC, { x: 300, y: 520 + Math.sin(t * 3) * 6, s: back(c), r: -5, o: c > 0 && out < 1 ? 1 - out : 0 });
+    put(tagA, { x: 780, y: 1500 + Math.sin(t * 3 + 2) * 6, s: back(qq), r: 4, o: qq > 0 && out < 1 ? 1 - out : 0 });
+    put(tagP, { x: 330, y: 1290 + Math.sin(t * 3 + 1) * 6, s: back(p), r: -4, o: p > 0 && out < 1 ? 1 - out : 0 });
+    const f = k(t, 18.88, 19.2); put(flash, { x: CX, y: CY, o: f > 0 && f < 1 ? 0.85 * (1 - f) : 0 });
+  }
+  /* --- S4 : coffre, joker, boost (20.95 → 25.6) --- */
+  {
+    circle(bg[3], t, 20.9, 21.3, '#FF8A1F', 540, 1900, 26.2);
+    if (t > 20.9) bg[3].style.background = 'linear-gradient(160deg,#FFB020,#FF6B1F 70%)';
+    const a = k(t, 21.0, 21.35), out = k(t, 25.45, 25.75);
+    put(boxTitle, { x: CX, y: 430 - (1 - eo(a)) * 60, s: back(a), o: a > 0 && out < 1 ? 1 - out : 0 });
+    const at = [22.1, 22.9, 23.82], pos = [[CX, 860], [290, 1300], [790, 1300]];
+    cards.forEach((c, i) => { const q = k(t, at[i], at[i] + 0.35); put(c, { x: pos[i][0], y: pos[i][1] + Math.sin(t * 2.5 + i) * 10, s: elastic(q) * (1 - out * 0.3), r: (1 - q) * (i - 1) * 25 + (i - 1) * 4, o: q > 0 && out < 1 ? 1 - out : 0 }); });
+    const pq = k(t, 22.5, 22.8), xq = k(t, 24.5, 24.8);
+    put(plus, { x: 800, y: 640 - eo(pq) * 40, s: back(pq), r: 8, o: pq > 0 && out < 1 ? 1 - out : 0 });
+    put(x2, { x: 800, y: 1560, s: back(xq) * (1 + 0.05 * Math.sin(t * 10)), r: -6, o: xq > 0 && out < 1 ? 1 - out : 0 });
+  }
+  /* --- S5 : fin (25.6 → 31) --- */
+  {
+    circle(bg[4], t, 25.55, 25.95, '#EEF4FF', CX, CY);
+    const a = k(t, 25.7, 26.2);
+    put(endIcon, { x: CX, y: 470, s: elastic(a), r: (1 - a) * 20, o: a > 0 ? 1 : 0 });
+    const lg = k(t, 25.9, 26.2);
+    put(logo, { x: CX, y: 800 - (1 - eo(lg)) * 50, s: back(lg), o: lg > 0 ? 1 : 0 });
+    const w1 = k(t, 26.3, 26.55), w2 = k(t, 26.85, 27.1), w3 = k(t, 27.4, 27.7);
+    put(t1, { x: 720, y: 1010, s: back(w1), r: (1 - w1) * 10, o: w1 > 0 ? 1 : 0 });
+    put(t2, { x: 360, y: 1010, s: back(w2), r: (1 - w2) * -10, o: w2 > 0 ? 1 : 0 });
+    put(t3, { x: CX, y: 1150, s: back(w3), o: w3 > 0 ? 1 : 0 });
+    const ul = k(t, 28.6, 28.95);
+    put(url, { x: CX, y: 1400, s: back(ul) * (1 + 0.03 * Math.sin(t * 6) * (t > 29.2 ? 1 : 0)), o: ul > 0 ? 1 : 0 });
+    put(free, { x: CX, y: 1520, o: k(t, 28.9, 29.3) });
+    const pg = k(t, 26.2, 26.7);
+    put(pengEnd, { x: 860, y: 1830 - eo(pg) * 160, r: -8, o: pg > 0 ? 1 : 0 });
+    pengPose(pengEnd, t, { wave: 1, talk: t > 25.7 && t < 28.8 });
+  }
+  caption(t);
+}
+window.render = render;
+window.ready = Promise.all([document.fonts.load('700 50px Fredoka'), document.fonts.load('800 50px Nunito'), document.fonts.load('900 50px Cairo', 'جماعة'), document.fonts.load('800 50px Cairo', 'جماعة'), ...[...document.images].map((im) => im.decode().catch(() => {}))]);
+render(0);
+</script></body></html>

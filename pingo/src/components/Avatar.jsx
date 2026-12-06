@@ -11,6 +11,12 @@ export const ACCS = [
   ['none', 'Rien', 1], ['noeud', 'Nœud', 1], ['lunettes', 'Lunettes', 1], ['soleil', 'Lunettes de soleil', 2],
   ['casquette', 'Casquette', 3], ['casque', 'Casque audio', 4], ['bandana', 'Bandana', 5], ['couronne', 'Couronne', 6], ['diplome', 'Chapeau de diplômé', 8]
 ];
+/* titres achetés dans la boutique (avatar.t), affichés sous le prénom */
+export const TITLES = { machine: 'Machine à réviser', cerveau: 'Le Cerveau', duel: 'Pro des duels', boss: 'Boss final', legende: 'Légende' };
+export function TitlePill({ av, t }) {
+  const k = t || (av && av.t);
+  return k && TITLES[k] ? <span class={'title-pill t-' + k}>{TITLES[k]}</span> : null;
+}
 export const DEFAULT_AVATAR = { s: 'pingo', c: 0, e: 1, m: 0, x: 'none', b: 0 };
 
 /* objets de la boutique (slot → valeur) : dessinés ici, prix et possession viennent du serveur */

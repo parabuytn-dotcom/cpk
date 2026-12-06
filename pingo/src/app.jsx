@@ -9,8 +9,11 @@ import { Meca3D } from './screens/Meca3D.jsx';
 import { CodeLab } from './screens/CodeLab.jsx';
 import { LevelUp } from './components/LevelUp.jsx';
 import { Shop } from './screens/Shop.jsx';
+import { IaScreen } from './screens/Ia.jsx';
 import { Notifs } from './screens/Notifs.jsx';
 import { PlayerProfile, Inbox, Chat } from './screens/Social.jsx';
+import { Duels, NewDuel, DuelPlay, DuelToast } from './screens/Duels.jsx';
+import { connectHub, disconnectHub } from './duels.js';
 
 export function App() {
   const s = useStore();
@@ -24,6 +27,7 @@ export function App() {
     document.addEventListener('visibilitychange', vis);
     return () => { clearInterval(beat); removeEventListener('online', on); document.removeEventListener('visibilitychange', vis); };
   }, []);
+  useEffect(() => { if (s.token) connectHub(); else disconnectHub(); }, [s.token]);
 
   const key = r.join('/');
   if (!s.token) {
@@ -41,9 +45,13 @@ export function App() {
     case 'rank': screen = <Leaderboard />; break;
     case 'me': screen = <Profile />; break;
     case 'shop': screen = <Shop />; break;
+    case 'ia': screen = <IaScreen exam={b} q={c} key={key} />; nav = false; break;
     case 'notifs': screen = <Notifs />; break;
     case 'u': screen = <PlayerProfile id={b} key={key} />; break;
     case 'inbox': screen = <Inbox />; break;
+    case 'duels': screen = <Duels />; break;
+    case 'duel-new': screen = <NewDuel opponent={b} key={key} />; nav = false; break;
+    case 'duel': screen = <DuelPlay id={b} key={key} />; nav = false; break;
     case 'chat': screen = <Chat id={b} key={key} />; nav = false; break;
     case 'avatar': screen = <AvatarEdit />; nav = false; break;
     case 'code': screen = <CodeLab />; nav = false; break;
@@ -57,6 +65,7 @@ export function App() {
       <div class="screen-wrap" key={key}>{screen}</div>
       {nav && <BottomNav active={a} />}
       <LevelUp />
+      {a !== 'duel' && a !== 'duels' && <DuelToast />}
     </>
   );
 }

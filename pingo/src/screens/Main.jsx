@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Btn, Icon, Bar, Sheet, Stars, starsFor, isStandalone, isIOS, confetti } from '../components/ui.jsx';
 import { Penguin, Coach } from '../components/Penguin.jsx';
-import { Avatar, AvatarBuilder, DEFAULT_AVATAR } from '../components/Avatar.jsx';
-import { subjects, examsOf, getExam, getSubject, allLessons, lessonStates, examProgress } from '../content/catalog.js';
+import { Avatar, AvatarBuilder, DEFAULT_AVATAR, TitlePill } from '../components/Avatar.jsx';
+import { QuickRow } from '../components/Quick.jsx';
+import { subjects, subjectsByUpdate, isFresh, examsOf, getExam, getSubject, allLessons, lessonStates, examProgress } from '../content/catalog.js';
 import { useStore, setState, logout, refresh, markSeen } from '../store.js';
 import { api } from '../api.js';
 import { go, back } from '../router.js';
@@ -94,6 +95,8 @@ export function Home() {
         <Btn kind="white" class="wide" onClick={() => (nextL ? go(`l/${last.id}/${nextL.id}`) : go('e/' + last.id))}>{nextL ? (prog ? 'Continuer' : 'Commencer') : 'Revoir le parcours'}<Icon name="play" size={16} /></Btn>
       </section>
 
+      <QuickRow />
+
       <InstallCard compact />
       {Object.keys(s.results).length > 0 && !s.seen['push-dismissed'] && (
         <PushCard compact onDismiss={() => markSeen('push-dismissed')} />
@@ -101,12 +104,13 @@ export function Home() {
 
       <h3 class="sec-title">Choisis ta matière</h3>
       <div class="subjects">
-        {subjects.map((sub, i) => {
+        {subjectsByUpdate().map((sub, i) => {
           const n = examsOf(sub.id).filter((e) => !e.soon).length;
           return (
             <button type="button" class={'subject' + (n ? '' : ' soon')} style={{ '--c': sub.color, '--cd': sub.dark, animationDelay: i * 0.04 + 's' }}
               onClick={() => { sfx.tap(); go('s/' + sub.id); }}>
               <span class="subject-ic"><Icon name={sub.icon} size={30} /></span>
+              {isFresh(sub.id) && <span class="new-tag">Nouveau</span>}
               <b>{sub.name}</b>
               <small>{n ? `${n} devoir${n > 1 ? 's' : ''} prêt${n > 1 ? 's' : ''}` : 'Bientôt'}</small>
             </button>
@@ -318,6 +322,7 @@ export function Profile() {
           <span class="edit-badge"><Icon name="pen" size={16} /></span>
         </button>
         <h2>{p.name}</h2>
+        <TitlePill av={p.avatar} />
         <span class="level-pill">Niveau {lv.level}</span>
         <div class="lvbar"><Bar value={lv.into / lv.need * 100} color="var(--gold)" /><small>{lv.into}/{lv.need} XP avant le niveau {lv.level + 1}</small></div>
       </div>
@@ -327,9 +332,13 @@ export function Profile() {
         <div class="st trophy"><Icon name="trophy" size={26} /><b>{s.rank ? '#' + s.rank : '–'}</b><small>au classement</small></div>
         <div class="st check"><Icon name="check" size={26} /><b>{done}</b><small>leçons finies</small></div>
         <button type="button" class="st gem" onClick={() => go('shop')}><Icon name="gem" size={26} /><b>{p.gems || 0}</b><small>gemmes</small></button>
+        <button type="button" class="st duel" onClick={() => go('duels')}><Icon name="swords" size={26} /><b>{(p.duels && p.duels.won) || 0}</b><small>duels gagnés</small></button>
+        <button type="button" class="st ia" onClick={() => go('ia')}><Icon name="sparkle" size={26} /><b>{p.ai ?? 0}</b><small>questions IA</small></button>
         <button type="button" class="st snow" onClick={() => go('shop')}><Icon name="snow" size={26} /><b>{p.freezes || 0}/3</b><small>gels de série</small></button>
       </div>
       <div class="menu">
+        <button type="button" onClick={() => go('ia')}><Icon name="sparkle" />Pingo IA<span class="menu-gem ia">{p.ai ?? 0} questions</span></button>
+        <button type="button" onClick={() => go('duels')}><Icon name="swords" />Mes duels</button>
         <button type="button" onClick={() => go('shop')}><Icon name="bag" />Boutique<span class="menu-gem"><Icon name="gem" size={14} />{p.gems || 0}</span></button>
         <button type="button" onClick={() => go('avatar')}><Icon name="user" />Modifier mon avatar et mon nom</button>
         <button type="button" onClick={() => go('notifs')}><Icon name="bell" />Notifications{s.notifs.unread > 0 && <span class="menu-badge">{s.notifs.unread}</span>}</button>

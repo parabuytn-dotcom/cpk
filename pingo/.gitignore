@@ -4,3 +4,8 @@ dev-dist
 promo/src/frames
 promo/src/*.wav
 promo/src/*.png
+public/data
+duels/src/data
+duels/node_modules
+duels/.wrangler
+.dev.vars

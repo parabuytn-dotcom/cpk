@@ -21,6 +21,19 @@ Deno.serve(async (req) => {
 
   const body = await req.json().catch(() => ({}));
   if (body.init) return json({ ok: true });
+  // push immédiat pour un joueur (invitation de duel…), sans la limite d'un push toutes les 3 h
+  if (body.direct && typeof body.direct.player === 'string') {
+    const d = body.direct;
+    const { data: subs } = await sb.rpc('pingo_push_subs', { p_player: d.player });
+    const payload = JSON.stringify({ title: String(d.title || 'Pingo').slice(0, 120), body: String(d.body || '').slice(0, 300), url: d.url || '/#/notifs', tag: 'pingo-duel' });
+    const dead: string[] = []; let sent = 0;
+    for (const s of subs ?? []) {
+      try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 3600, urgency: 'high' }); sent++; }
+      catch (e) { const code = (e as { statusCode?: number }).statusCode; if (code === 404 || code === 410) dead.push(s.endpoint); }
+    }
+    if (dead.length) await sb.rpc('pingo_push_done', { p_players: [], p_notifs: [], p_dead: dead });
+    return json({ sent });
+  }
   if (body.test) {
     try {
       const r = await webpush.sendNotification({ endpoint: body.test.endpoint, keys: { p256dh: body.test.p256dh, auth: body.test.auth } },
