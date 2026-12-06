@@ -1,0 +1,19 @@
+{
+  // Serveur des duels Pingo. Déploiement : npm run deploy (après `node ../scripts/export-server.mjs`).
+  // Secret à poser une fois : npx wrangler secret put DUEL_SECRET (même valeur que pingo.config 'duel_secret' sur Supabase).
+  "name": "pingo-duels",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "vars": {
+    "SUPABASE_URL": "https://krpagrssuwwzxcaercea.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_gxT0F4zCqUkpbT_Y3jEYuQ_b22-4z67"
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOM", "class_name": "DuelRoom" },
+      { "name": "HUB", "class_name": "PlayerHub" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DuelRoom", "PlayerHub"] }]
+}

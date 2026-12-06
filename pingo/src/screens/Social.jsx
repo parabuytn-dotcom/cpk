@@ -72,6 +72,7 @@ export function PlayerProfile({ id }) {
           {d.blocked ? <p class="note">Tu as bloqué {p.name} : vous ne pouvez plus vous écrire.</p>
             : d.blocked_me ? <p class="note">Tu ne peux pas écrire à {p.name}.</p>
             : <Btn kind="primary" class="wide" onClick={() => go('chat/' + id)}><Icon name="chat" size={20} />Envoyer un message</Btn>}
+          {!d.blocked && !d.blocked_me && <Btn kind="gold" class="wide" onClick={() => go('duel-new/' + id)}><Icon name="swords" size={20} />Défier {p.name} en duel</Btn>}
           <Btn kind="ghost-bad" class="wide" onClick={() => (d.blocked ? toggleBlock() : setSure(true))}>{d.blocked ? 'Débloquer' : 'Bloquer ' + p.name}</Btn>
         </div>
       )}

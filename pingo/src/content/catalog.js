@@ -18,19 +18,26 @@ export const subjects = [
 ];
 
 export const exams = [
-  { id: 'svt-dc1', subject: 'svt', name: 'Devoir de contrôle 1', short: 'DC1', chapters: 'Les microbes · L\'immunité non spécifique', data: svtDc1 },
-  { id: 'pc-dc1', subject: 'physique', name: 'Devoir de contrôle 1', short: 'DC1', chapters: 'Électrisation · La matière · Le courant électrique', data: pcDc1 },
+  { id: 'svt-dc1', updated: '2026-11-11T19:40', subject: 'svt', name: 'Devoir de contrôle 1', short: 'DC1', chapters: 'Les microbes · L\'immunité non spécifique', data: svtDc1 },
+  { id: 'pc-dc1', updated: '2026-11-12T08:38', subject: 'physique', name: 'Devoir de contrôle 1', short: 'DC1', chapters: 'Électrisation · La matière · Le courant électrique', data: pcDc1 },
   { id: 'pc-ds1', subject: 'physique', name: 'Devoir de synthèse 1', short: 'DS1', soon: true },
-  { id: 'fr-dc1', subject: 'francais', name: 'Devoir de contrôle 1', short: 'DC1', chapters: 'Langue : subordonnées de temps · imparfait et passé simple', data: frDc1 },
+  { id: 'fr-dc1', updated: '2026-11-15T11:40', subject: 'francais', name: 'Devoir de contrôle 1', short: 'DC1', chapters: 'Langue : subordonnées de temps · imparfait et passé simple', data: frDc1 },
   { id: 'fr-ds1', subject: 'francais', name: 'Devoir de synthèse 1', short: 'DS1', soon: true },
-  { id: 'info-ds1', subject: 'info', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'ESP32 et MicroPython : LED, boucles, bouton, conditions', data: infoDs1 },
-  { id: 'svt-ds1', subject: 'svt', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'Tout le DC1 · Inflammation · Immunité spécifique · Vaccin et sérum · Géologie', data: svtDs1 },
-  { id: 'techno-ds1', subject: 'techno', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'Analyse fonctionnelle · Dessin d\'ensemble · Graphes de montage · Dessin de définition', data: technoDs1 },
+  { id: 'info-ds1', updated: '2026-12-01T22:05', subject: 'info', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'ESP32 et MicroPython : LED, boucles, bouton, conditions', data: infoDs1 },
+  { id: 'svt-ds1', updated: '2026-12-06T10:27', subject: 'svt', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'Tout le DC1 · Inflammation · Immunité spécifique · Vaccin et sérum · Géologie', data: svtDs1 },
+  { id: 'techno-ds1', updated: '2026-12-06T13:31', subject: 'techno', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'Analyse fonctionnelle · Dessin d\'ensemble · Graphes de montage · Dessin de définition', data: technoDs1 },
   { id: 'svt-dc2', subject: 'svt', name: 'Devoir de contrôle 2', short: 'DC2', soon: true },
   { id: 'svt-ds2', subject: 'svt', name: 'Devoir de synthèse 2', short: 'DS2', soon: true }
 ];
 
 export const examsOf = (subject) => exams.filter((e) => e.subject === subject);
+
+/* Date de la dernière mise à jour d'une matière (son devoir le plus récent). Mets à jour « updated » quand tu modifies un devoir. */
+export const subjectUpdated = (id) => examsOf(id).filter((e) => e.data && e.updated).map((e) => e.updated).sort().pop() || '';
+/* Matières triées : la plus récemment mise à jour en haut, celles à venir en bas */
+export const subjectsByUpdate = () => subjects.map((s, i) => ({ s, i, u: subjectUpdated(s.id) }))
+  .sort((a, b) => (b.u > a.u ? 1 : b.u < a.u ? -1 : a.i - b.i)).map((x) => x.s);
+export const isFresh = (id, days = 4) => { const u = subjectUpdated(id); return !!u && Date.now() - new Date(u + ':00Z').getTime() < days * 864e5; };
 export const getExam = (id) => exams.find((e) => e.id === id && e.data);
 export const getSubject = (id) => subjects.find((s) => s.id === id);
 

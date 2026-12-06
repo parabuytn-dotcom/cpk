@@ -3,7 +3,9 @@ import { Btn, Bar, Icon, Sheet, Stars, starsFor, confetti } from '../components/
 import { Pingo, Penguin } from '../components/Penguin.jsx';
 import { allWidgets as widgets } from '../widgets/all.js';
 import { getExam, findLesson, lessonSteps, lessonStates } from '../content/catalog.js';
-import { recordResult, useStore, markSeen } from '../store.js';
+import { recordResult, useStore, markSeen, setState } from '../store.js';
+import { api } from '../api.js';
+import { IaChat } from './Ia.jsx';
 import { go, back } from '../router.js';
 import { sfx } from '../sfx.js';
 import { Viewer3D } from './Viewer3D.jsx';
@@ -57,7 +59,7 @@ function Learn({ step, openModel }) {
   );
 }
 
-function Qcm({ step, value, setValue, fb }) {
+function Qcm({ step, value, setValue, fb, cut }) {
   const opts = useMemo(() => shuffle(step.a), [step]);
   return (
     <div class="step">
@@ -68,6 +70,7 @@ function Qcm({ step, value, setValue, fb }) {
         {opts.map((o, i) => {
           let cls = value === o ? ' sel' : '';
           if (fb) cls = o === step.a[0] ? ' good' : (value === o ? ' badc' : ' dim');
+          if (cut && cut.includes(o)) return <button type="button" class="opt-btn cut" disabled aria-hidden="true"><span class="opt-key">{String.fromCharCode(65 + i)}</span>{o}</button>;
           return <button type="button" class={'opt-btn' + cls} disabled={!!fb} onClick={() => { sfx.tap(); setValue(o); }}><span class="opt-key">{String.fromCharCode(65 + i)}</span>{o}</button>;
         })}
       </div>
@@ -343,6 +346,9 @@ export function Lesson({ examId, lessonId }) {
   const [res, setRes] = useState(null);
   const [viewer, setViewer] = useState(null);
   const [quit, setQuit] = useState(false);
+  const [cut, setCut] = useState(null);
+  const [askIa, setAskIa] = useState(null);
+  const [jokerBusy, setJokerBusy] = useState(false);
   const max = useMemo(() => queue.filter((x) => SCORED.includes(x.t) && !x.retry).length, [run, queue.length === 0]);
 
   if (lesson && lesson.exam) return <ExamQcm exam={exam} lesson={lesson} />;
@@ -382,7 +388,7 @@ export function Lesson({ examId, lessonId }) {
     recordResult(exam.id, lesson.id, r.score, r.max).then((x) => setRes((p) => p && { ...p, gain: x ? x.gain : 0, gems: x ? x.gems : 0, synced: x ? x.synced : false }));
   };
   const next = () => {
-    if (idx + 1 < queue.length) { setIdx(idx + 1); setValue(null); setFb(null); window.scrollTo(0, 0); }
+    if (idx + 1 < queue.length) { setIdx(idx + 1); setValue(null); setFb(null); setCut(null); window.scrollTo(0, 0); }
     else finish();
   };
   const again = () => { const q = build(); setQueue(q); setIdx(0); setValue(null); setFb(null); setScore(0); setCombo(0); setRes(null); setRun(run + 1); };
@@ -392,7 +398,29 @@ export function Lesson({ examId, lessonId }) {
 
   const ready = step.t === 'fill' ? normTxt(value).length > 0 : step.t === 'calc' ? !Number.isNaN(calcValue(value)) : step.t === 'qcm' || step.t === 'tf' ? value !== null : step.t === 'qcm2' ? !!(value && value.length) : step.t === 'order' ? value && value.length === step.items.length : false;
   let body;
-  const common = { step, value, setValue, fb, onComplete: feedback, openModel: setViewer };
+  const common = { step, value, setValue, fb, cut, onComplete: feedback, openModel: setViewer };
+  const jokers = (s.player && s.player.jokers) || 0;
+  const canJoker = step.t === 'qcm' && !fb && !cut && step.a.length >= 3 && jokers > 0;
+  const useJoker = async () => {
+    setJokerBusy(true);
+    try {
+      const r = await api.joker(s.token);
+      if (r.ok) {
+        setState({ player: r.player }); sfx.tap();
+        const wrong = shuffle(step.a.slice(1)).slice(0, step.a.length >= 4 ? 2 : 1);
+        setCut(wrong); if (wrong.includes(value)) setValue(null);
+      }
+    } catch { /* hors ligne */ }
+    setJokerBusy(false);
+  };
+  const iaPrompt = () => {
+    if (step.t === 'qcm') return `Je ne comprends pas cette question : « ${step.q} ». La bonne réponse est « ${step.a[0]} ». Tu peux m'expliquer pourquoi ?`;
+    if (step.t === 'tf') return `Pourquoi « ${step.q} » est ${step.ok ? 'vrai' : 'faux'} ?`;
+    if (step.t === 'qcm2') return `Explique-moi cette question : « ${step.q} ». Les bonnes réponses sont : ${step.ok.map((i) => step.o[i]).join(' + ')}.`;
+    if (step.q) return `Explique-moi cette question : « ${typeof step.q === 'string' ? step.q.replace(/<[^>]+>/g, '') : ''} »`;
+    if (step.title) return `Explique-moi plus simplement : « ${step.title} »`;
+    return '';
+  };
   if (step.t === 'learn' || step.t === 'model' || step.t === 'meca') body = <Learn {...common} />;
   else if (step.t === 'qcm') body = <Qcm {...common} />;
   else if (step.t === 'qcm2') body = <Qcm2 {...common} />;
@@ -414,7 +442,9 @@ export function Lesson({ examId, lessonId }) {
         <button type="button" class="icon-btn" onClick={() => setQuit(true)} aria-label="Quitter la leçon"><Icon name="x" /></button>
         <Bar value={(idx + (fb ? 1 : 0)) / queue.length * 100} color={lesson.unit.color} />
         <span class={'combo' + (combo >= 3 ? ' on' : '')}><Icon name="flame" size={18} />{combo}</span>
+        <button type="button" class="icon-btn ia-btn" onClick={() => setAskIa(iaPrompt())} aria-label="Demander à Pingo IA"><Icon name="sparkle" size={20} /></button>
       </header>
+      {canJoker && <button type="button" class="joker-btn" disabled={jokerBusy} onClick={useJoker}><Icon name="half" size={16} />Joker 50/50 <small>×{jokers}</small></button>}
       {step.retry && <p class="retry-tag">On réessaie celle-là !</p>}
       <main class="l-body slide-in" key={step.key + '-' + idx}>{body}</main>
       <footer class={'l-foot' + (fb ? (fb.ok ? ' ok' : ' bad') : '')}>
@@ -430,6 +460,7 @@ export function Lesson({ examId, lessonId }) {
               {!fb.ok && step.t === 'fill' && <p>{fb.note === 'accent' ? 'Presque ! Attention à l\'accent : ' : fb.note === 'case' ? 'Presque ! Python fait la différence entre majuscules et minuscules : ' : 'Bonne réponse : '}<b>{step.a[0]}</b></p>}
               {step.e && <p>{step.e}</p>}
               {!fb.ok && !auto && !step.retry && <p class="small">Cette question reviendra à la fin.</p>}
+              {!fb.ok && <button type="button" class="fb-ia" onClick={() => setAskIa(iaPrompt())}><Icon name="sparkle" size={14} />Pas compris ? Demande à Pingo IA</button>}
             </div>
           </div>
         )}
@@ -449,6 +480,7 @@ export function Lesson({ examId, lessonId }) {
           <Btn class="sm" onClick={() => markSeen('tour-lesson')}>C'est parti !</Btn>
         </div></div>
       )}
+      {askIa !== null && <div class="ia-overlay"><IaChat exam={exam.id} prefill={askIa} embedded onClose={() => setAskIa(null)} /></div>}
       <Sheet open={quit} onClose={() => setQuit(false)}>
         <Penguin mood="sad" size={80} />
         <h2>Tu pars déjà ?</h2>
