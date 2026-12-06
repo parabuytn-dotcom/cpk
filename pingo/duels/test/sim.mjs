@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHmac } from 'node:crypto';
 
 const BASE = process.argv[2] || 'http://localhost:8787';
-const SECRET = /DUEL_SECRET="([^"]+)"/.exec(readFileSync(new URL('../.dev.vars', import.meta.url), 'utf8'))[1];
+const SECRET = /DEV_TICKET_KEY="([^"]+)"/.exec(readFileSync(new URL('../.dev.vars', import.meta.url), 'utf8'))[1];
 const ticket = (p) => {
   const body = Buffer.from(JSON.stringify({ ...p, exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64');
   return body + '.' + createHmac('sha256', SECRET).update(body).digest('hex');

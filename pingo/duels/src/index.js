@@ -3,6 +3,8 @@
 //  - PlayerHub (un par joueur) : la liste de ses duels et sa websocket « invitations en direct ».
 // Les comptes et les gemmes restent sur Supabase : le joueur prouve son identité avec un ticket signé
 // (HMAC, vérifié ici sans appel réseau) et les mises / gains passent par des fonctions Supabase protégées par DUEL_SECRET.
+// Supabase ne garde que l'empreinte SHA-256 de DUEL_SECRET ; la clé des tickets est lue une fois auprès de Supabase
+// (fonction pingo_duel_key, qui exige DUEL_SECRET) puis gardée en mémoire. En local : DEV_TICKET_KEY dans .dev.vars.
 import { DurableObject } from 'cloudflare:workers';
 import QUESTIONS from './data/questions.json';
 import THEMES from './data/themes.json';
@@ -19,9 +21,14 @@ const json = (o, status = 200) => new Response(JSON.stringify(o), { status, head
 
 /* ---------- ticket signé par Supabase ---------- */
 const enc = new TextEncoder();
-let keyCache = null;
-async function hmacKey(secret) {
-  if (!keyCache || keyCache.secret !== secret) keyCache = { secret, key: await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']) };
+let keyCache = null;   // { raw, key, at }
+async function ticketKey(env) {
+  if (keyCache && Date.now() - keyCache.at < 3600e3) return keyCache.key;
+  let raw = env.DEV_TICKET_KEY;
+  if (!raw) { const r = await sbRpc(env, 'pingo_duel_key', {}).catch(() => null); raw = r && r.key; }
+  if (!raw) return keyCache ? keyCache.key : null;
+  if (!keyCache || keyCache.raw !== raw) keyCache = { raw, key: await crypto.subtle.importKey('raw', enc.encode(raw), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']) };
+  keyCache.at = Date.now();
   return keyCache.key;
 }
 async function verifyTicket(ticket, env) {
@@ -29,7 +36,8 @@ async function verifyTicket(ticket, env) {
   const [body, sig] = ticket.split('.');
   if (!body || !sig || !/^[0-9a-f]{64}$/.test(sig)) return null;
   const bytes = new Uint8Array(sig.match(/../g).map((h) => parseInt(h, 16)));
-  if (!(await crypto.subtle.verify('HMAC', await hmacKey(env.DUEL_SECRET), bytes, enc.encode(body)))) return null;
+  const key = await ticketKey(env);
+  if (!key || !(await crypto.subtle.verify('HMAC', key, bytes, enc.encode(body)))) return null;
   try {
     const p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(body), (c) => c.charCodeAt(0))));
     if (!p.id || p.exp * 1000 < Date.now()) return null;
@@ -283,7 +291,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     const url = new URL(req.url);
     const path = url.pathname;
-    if (path === '/' || path === '/health') return json({ ok: true, service: 'pingo-duels', questions: QUESTIONS.length, ready: !!(env.DUEL_SECRET && env.DUEL_SECRET.length >= 32) });
+    if (path === '/' || path === '/health') return json({ ok: true, service: 'pingo-duels', questions: QUESTIONS.length, ready: !!(env.DUEL_SECRET && env.DUEL_SECRET.length >= 32 && (await ticketKey(env))) });
 
     // websockets : ?ticket=…
     if (req.headers.get('Upgrade') === 'websocket') {
