@@ -4,6 +4,7 @@ import * as frDc1 from './fr-dc1.js';
 import * as infoDs1 from './info-ds1.js';
 import * as svtDs1 from './svt-ds1.js';
 import * as technoDs1 from './techno-ds1.js';
+import * as arDs1 from './ar-ds1.js';
 
 export const subjects = [
   { id: 'svt', name: 'SVT', icon: 'leaf', color: '#1FBF75', dark: '#139A5C' },
@@ -26,6 +27,7 @@ export const exams = [
   { id: 'info-ds1', updated: '2026-12-01T22:05', subject: 'info', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'ESP32 et MicroPython : LED, boucles, bouton, conditions', data: infoDs1 },
   { id: 'svt-ds1', updated: '2026-12-06T10:27', subject: 'svt', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'Tout le DC1 · Inflammation · Immunité spécifique · Vaccin et sérum · Géologie', data: svtDs1 },
   { id: 'techno-ds1', updated: '2026-12-06T13:31', subject: 'techno', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'Analyse fonctionnelle · Dessin d\'ensemble · Graphes de montage · Dessin de définition', data: technoDs1 },
+  { id: 'ar-ds1', updated: '2026-12-07T16:20', subject: 'arabe', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'درس اللغة : التخاطب · الخبر والإنشاء · التأكيد · الأمر والنهي · أدوات الربط', data: arDs1 },
   { id: 'svt-dc2', subject: 'svt', name: 'Devoir de contrôle 2', short: 'DC2', soon: true },
   { id: 'svt-ds2', subject: 'svt', name: 'Devoir de synthèse 2', short: 'DS2', soon: true }
 ];
