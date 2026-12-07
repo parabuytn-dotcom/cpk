@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Btn, Icon, Sheet, Stars, starsFor, confetti } from '../components/ui.jsx';
 import { Pingo, Penguin } from '../components/Penguin.jsx';
-import { examItems } from '../content/catalog.js';
+import { examItems, getSubject } from '../content/catalog.js';
 import { recordResult } from '../store.js';
 import { back } from '../router.js';
 import { sfx } from '../sfx.js';
@@ -68,7 +68,7 @@ export function ExamQcm({ exam, lesson }) {
         <header class="l-top"><button type="button" class="icon-btn" onClick={exit} aria-label="Retour"><Icon name="x" /></button><span class="exq-title">Épreuve blanche</span><span /></header>
         <main class="l-body exq-intro slide-in">
           <div class="exq-paper">
-            <p class="exq-head"><span>Devoir de synthèse n°1</span><span>SVT</span></p>
+            <p class="exq-head"><span>{exam.name.replace(/ (\d)$/, ' n°$1')}</span><span>{(getSubject(exam.subject) || {}).name}</span></p>
             <h1>Exercice 1 <small>(10 points)</small></h1>
             <p class="exq-consigne">Pour chacun des items suivants (de 1 à {n}), il peut y avoir <b>une ou deux réponses exactes</b>. Reporte sur la grille la (ou les) lettre(s) correspondant à la (ou aux) réponse(s) exacte(s).</p>
             <p class="exq-nb"><b>NB :</b> toute réponse fausse annule la note attribuée à l'item.</p>

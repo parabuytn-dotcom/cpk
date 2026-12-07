@@ -59,11 +59,11 @@ function Learn({ step, openModel }) {
   );
 }
 
-function Qcm({ step, value, setValue, fb, cut }) {
+function Qcm({ step, value, setValue, fb, cut, ar }) {
   const opts = useMemo(() => shuffle(step.a), [step]);
   return (
     <div class="step">
-      <span class="step-kind">Choisis la bonne réponse</span>
+      <span class="step-kind">{ar ? 'اختر الإجابة الصحيحة' : 'Choisis la bonne réponse'}</span>
       <h2 class="step-title">{step.q}</h2>
       {step.code && <CodeView code={step.code} />}
       <div class={'opts' + (step.mono ? ' mono' : '')}>
@@ -78,13 +78,13 @@ function Qcm({ step, value, setValue, fb, cut }) {
   );
 }
 
-function Qcm2({ step, value, setValue, fb }) {
+function Qcm2({ step, value, setValue, fb, ar }) {
   const order = useMemo(() => shuffle(step.o.map((_, i) => i)), [step]);
   const sel = value || [];
   const toggle = (i) => { sfx.tap(); setValue(sel.includes(i) ? sel.filter((x) => x !== i) : [...sel, i]); };
   return (
     <div class="step">
-      <span class="step-kind">QCM du devoir · une ou deux réponses exactes</span>
+      <span class="step-kind">{ar ? 'سؤال الفرض · إجابة أو إجابتان صحيحتان' : 'QCM du devoir · une ou deux réponses exactes'}</span>
       <h2 class="step-title">{step.q}</h2>
       <div class="opts">
         {order.map((i, k) => {
@@ -94,33 +94,33 @@ function Qcm2({ step, value, setValue, fb }) {
           return <button type="button" class={'opt-btn multi' + cls} disabled={!!fb} aria-pressed={on} onClick={() => toggle(i)}><span class="opt-key">{on || (fb && good) ? '✓' : 'abcd'[k]}</span>{step.o[i]}</button>;
         })}
       </div>
-      {!fb && <p class="muted center small">{sel.length ? `${sel.length} réponse${sel.length > 1 ? 's' : ''} cochée${sel.length > 1 ? 's' : ''}` : 'Coche une ou deux propositions.'}</p>}
+      {!fb && <p class="muted center small">{ar ? (sel.length ? `اخترت ${sel.length === 1 ? 'إجابة واحدة' : 'إجابتين'}` : 'اختر إجابة أو إجابتين.') : sel.length ? `${sel.length} réponse${sel.length > 1 ? 's' : ''} cochée${sel.length > 1 ? 's' : ''}` : 'Coche une ou deux propositions.'}</p>}
     </div>
   );
 }
 
-function Tf({ step, value, setValue, fb }) {
+function Tf({ step, value, setValue, fb, ar }) {
   return (
     <div class="step">
-      <span class="step-kind">Vrai ou faux ?</span>
+      <span class="step-kind">{ar ? 'صواب أم خطأ؟' : 'Vrai ou faux ?'}</span>
       <div class="tf-card"><p>{step.q}</p>{step.code && <CodeView code={step.code} />}</div>
       <div class="tf-row">
         {[true, false].map((v) => {
           let cls = value === v ? ' sel' : '';
           if (fb) cls = v === step.ok ? ' good' : (value === v ? ' badc' : ' dim');
-          return <button type="button" class={'tf-btn ' + (v ? 'yes' : 'no') + cls} disabled={!!fb} onClick={() => { sfx.tap(); setValue(v); }}><Icon name={v ? 'check' : 'x'} size={28} stroke={3} />{v ? 'Vrai' : 'Faux'}</button>;
+          return <button type="button" class={'tf-btn ' + (v ? 'yes' : 'no') + cls} disabled={!!fb} onClick={() => { sfx.tap(); setValue(v); }}><Icon name={v ? 'check' : 'x'} size={28} stroke={3} />{ar ? (v ? 'صواب' : 'خطأ') : v ? 'Vrai' : 'Faux'}</button>;
         })}
       </div>
     </div>
   );
 }
 
-function Order({ step, value, setValue, fb }) {
+function Order({ step, value, setValue, fb, ar }) {
   const pool = useMemo(() => shuffle(step.items), [step]);
   const chosen = value || [];
   return (
     <div class="step">
-      <span class="step-kind">Remets dans l'ordre</span>
+      <span class="step-kind">{ar ? 'رتّب' : 'Remets dans l\'ordre'}</span>
       <h2 class="step-title">{step.q}</h2>
       <div class={'order-slots' + (step.mono ? ' mono' : '')}>
         {step.items.map((_, i) => {
@@ -149,18 +149,18 @@ function Fill({ step, value, setValue, fb }) {
   );
 }
 
-function Flash({ step }) {
+function Flash({ step, ar }) {
   const [open, setOpen] = useState(false);
   return (
     <div class="step">
-      <span class="step-kind">Carte mémo · touche pour retourner</span>
+      <span class="step-kind">{ar ? 'بطاقة للحفظ · المسها لتقلبها' : 'Carte mémo · touche pour retourner'}</span>
       <button type="button" class={'flashcard' + (open ? ' open' : '')} onClick={() => { sfx.tap(); setOpen(!open); }}>
         <span class="fc-in">
           <span class="fc-face fc-front"><span class="fc-txt" dangerouslySetInnerHTML={{ __html: step.front }} /></span>
           <span class="fc-face fc-back"><span class="fc-txt" dangerouslySetInnerHTML={{ __html: step.back }} /></span>
         </span>
       </button>
-      <p class="muted center small">{open ? 'Redis-le dans ta tête, puis continue.' : 'Essaie de répondre de tête avant de retourner la carte.'}</p>
+      <p class="muted center small">{ar ? (open ? 'أعدها في ذهنك ثم واصل.' : 'حاول أن تجيب قبل أن تقلب البطاقة.') : open ? 'Redis-le dans ta tête, puis continue.' : 'Essaie de répondre de tête avant de retourner la carte.'}</p>
     </div>
   );
 }
@@ -248,7 +248,7 @@ function Calc({ step, value, setValue, fb }) {
   );
 }
 
-function Pairs({ step, onComplete, fb }) {
+function Pairs({ step, onComplete, fb, ar }) {
   const L = useMemo(() => shuffle(step.pairs.map((p, i) => [p[0], i])), [step]);
   const R = useMemo(() => shuffle(step.pairs.map((p, i) => [p[1], i])), [step]);
   const [sel, setSel] = useState(null), [done, setDone] = useState([]), [shake, setShake] = useState(null), [miss, setMiss] = useState(0);
@@ -259,18 +259,18 @@ function Pairs({ step, onComplete, fb }) {
   };
   return (
     <div class="step">
-      <span class="step-kind">Associe les paires</span>
+      <span class="step-kind">{ar ? 'اربط كل عنصر بما يناسبه' : 'Associe les paires'}</span>
       <h2 class="step-title">{step.q}</h2>
       <div class="pairs">
         <div class="col">{L.map(([t, i]) => <button type="button" class={'pair' + (done.includes(i) ? ' done' : '') + (sel === i ? ' sel' : '')} disabled={done.includes(i) || !!fb} onClick={() => { sfx.tap(); setSel(i); }}>{t}</button>)}</div>
         <div class="col">{R.map(([t, i]) => <button type="button" class={'pair' + (done.includes(i) ? ' done' : '') + (shake === 'r' + i ? ' shake' : '')} disabled={done.includes(i) || !!fb} onClick={() => tapR(i)}>{t}</button>)}</div>
       </div>
-      {miss > 0 && !fb && <p class="muted center">Erreurs : {miss}</p>}
+      {miss > 0 && !fb && <p class="muted center">{ar ? 'الأخطاء' : 'Erreurs'} : {miss}</p>}
     </div>
   );
 }
 
-function Sort({ step, onComplete, fb }) {
+function Sort({ step, onComplete, fb, ar }) {
   const items = useMemo(() => shuffle(step.items), [step]);
   const [sel, setSel] = useState(null), [placed, setPlaced] = useState({}), [shake, setShake] = useState(null), [miss, setMiss] = useState(0);
   const drop = (g) => {
@@ -280,7 +280,7 @@ function Sort({ step, onComplete, fb }) {
   };
   return (
     <div class="step">
-      <span class="step-kind">Trie</span>
+      <span class="step-kind">{ar ? 'صنّف' : 'Trie'}</span>
       <h2 class="step-title">{step.q}</h2>
       <div class="pool">{items.filter(([n]) => !placed[n]).map((it) => <button type="button" class={'chip-btn' + (sel && sel[0] === it[0] ? ' sel' : '')} disabled={!!fb} onClick={() => { sfx.tap(); setSel(it); }}>{it[0]}</button>)}</div>
       <div class="bins">
@@ -291,7 +291,7 @@ function Sort({ step, onComplete, fb }) {
           </button>
         ))}
       </div>
-      {miss > 0 && !fb && <p class="muted center">Erreurs : {miss}</p>}
+      {miss > 0 && !fb && <p class="muted center">{ar ? 'الأخطاء' : 'Erreurs'} : {miss}</p>}
     </div>
   );
 }
@@ -398,7 +398,8 @@ export function Lesson({ examId, lessonId }) {
 
   const ready = step.t === 'fill' ? normTxt(value).length > 0 : step.t === 'calc' ? !Number.isNaN(calcValue(value)) : step.t === 'qcm' || step.t === 'tf' ? value !== null : step.t === 'qcm2' ? !!(value && value.length) : step.t === 'order' ? value && value.length === step.items.length : false;
   let body;
-  const common = { step, value, setValue, fb, cut, onComplete: feedback, openModel: setViewer };
+  const ar = !!exam.data.rtl;
+  const common = { step, value, setValue, fb, cut, ar, onComplete: feedback, openModel: setViewer };
   const jokers = (s.player && s.player.jokers) || 0;
   const canJoker = step.t === 'qcm' && !fb && !cut && step.a.length >= 3 && jokers > 0;
   const useJoker = async () => {
@@ -446,7 +447,7 @@ export function Lesson({ examId, lessonId }) {
       </header>
       {canJoker && <button type="button" class="joker-btn" disabled={jokerBusy} onClick={useJoker}><Icon name="half" size={16} />Joker 50/50 <small>×{jokers}</small></button>}
       {step.retry && <p class="retry-tag">On réessaie celle-là !</p>}
-      <main class="l-body slide-in" key={step.key + '-' + idx}>{body}</main>
+      <main class={'l-body slide-in' + (ar ? ' ar' : '')} dir={ar ? 'rtl' : undefined} key={step.key + '-' + idx}>{body}</main>
       <footer class={'l-foot' + (fb ? (fb.ok ? ' ok' : ' bad') : '')}>
         {fb && (
           <div class="fb pop">
@@ -458,7 +459,7 @@ export function Lesson({ examId, lessonId }) {
               {!fb.ok && step.t === 'tf' && <p>C'était <b>{step.ok ? 'VRAI' : 'FAUX'}</b>.</p>}
               {!fb.ok && step.t === 'calc' && <p>Bonne réponse : <b>{fmtSci(step.a)} {step.unit}</b></p>}
               {!fb.ok && step.t === 'fill' && <p>{fb.note === 'accent' ? 'Presque ! Attention à l\'accent : ' : fb.note === 'case' ? 'Presque ! Python fait la différence entre majuscules et minuscules : ' : 'Bonne réponse : '}<b>{step.a[0]}</b></p>}
-              {step.e && <p>{step.e}</p>}
+              {step.e && <p dir="auto">{step.e}</p>}
               {!fb.ok && !auto && !step.retry && <p class="small">Cette question reviendra à la fin.</p>}
               {!fb.ok && <button type="button" class="fb-ia" onClick={() => setAskIa(iaPrompt())}><Icon name="sparkle" size={14} />Pas compris ? Demande à Pingo IA</button>}
             </div>
