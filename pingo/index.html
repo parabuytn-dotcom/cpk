@@ -19,16 +19,35 @@
       .nosplash #splash { display: none; }
       .sp-in { position: relative; display: grid; justify-items: center; gap: 18px; margin-top: -6vh; }
       .sp-logo { position: relative; width: 172px; height: 172px; display: grid; place-items: center; }
-      .sp-disc { position: absolute; inset: 0; border-radius: 50%; background: #fff; box-shadow: 0 22px 44px -16px rgba(8, 20, 70, .6); transform: scale(0); animation: spDisc .6s .08s cubic-bezier(.34, 1.56, .64, 1) forwards; }
-      .sp-ring { position: absolute; inset: 0; border-radius: 50%; border: 5px solid rgba(255, 255, 255, .55); opacity: 0; animation: spRing 1.1s .4s cubic-bezier(.2, .7, .3, 1) forwards; }
-      .sp-ring.b { animation-delay: .62s; border-width: 3px; }
-      .sp-peng { position: relative; width: 118px; height: 136px; opacity: 0; transform: translateY(46px) scale(.3); animation: spPeng .7s .3s cubic-bezier(.34, 1.7, .5, 1) forwards; }
-      .sp-wing { transform-box: fill-box; transform-origin: 20% 10%; animation: spWave .28s 1.05s 4 ease-in-out alternate; }
-      .sp-eyes { transform-box: fill-box; transform-origin: center; animation: spBlink .22s 1.5s ease-in-out; }
+      .sp-disc { position: absolute; inset: 0; border-radius: 50%; background: #fff; box-shadow: 0 22px 44px -16px rgba(8, 20, 70, .6); transform: scale(0); animation: spDisc .6s 1.13s cubic-bezier(.34, 1.56, .64, 1) forwards; }
+      .sp-ring { position: absolute; inset: 0; border-radius: 50%; border: 5px solid rgba(255, 255, 255, .55); opacity: 0; animation: spRing 1.1s 1.45s cubic-bezier(.2, .7, .3, 1) forwards; }
+      .sp-ring.b { animation-delay: 1.67s; border-width: 3px; }
+      .sp-peng { position: relative; width: 118px; height: 136px; opacity: 0; transform: translateY(46px) scale(.3); animation: spPeng .7s 1.35s cubic-bezier(.34, 1.7, .5, 1) forwards; }
+      .sp-wing { transform-box: fill-box; transform-origin: 20% 10%; animation: spWave .28s 2.10s 4 ease-in-out alternate; }
+      .sp-eyes { transform-box: fill-box; transform-origin: center; animation: spBlink .22s 2.55s ease-in-out; }
       .sp-word { display: flex; font: 700 56px/1 'Fredoka Variable', 'Fredoka', ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', system-ui, sans-serif; color: #fff; letter-spacing: .5px; text-shadow: 0 5px 0 rgba(8, 20, 70, .18); }
-      .sp-word span { display: inline-block; opacity: 0; transform: translateY(34px) scale(.5); animation: spLetter .55s cubic-bezier(.34, 1.8, .5, 1) forwards; animation-delay: calc(.72s + var(--i) * .075s); }
-      .sp-star { position: absolute; left: calc(50% - 9px); top: calc(50% - 9px); width: 18px; height: 18px; opacity: 0; animation: spStar .9s cubic-bezier(.2, .8, .3, 1) forwards; animation-delay: calc(1.05s + var(--i) * .05s); }
+      .sp-word span { display: inline-block; opacity: 0; transform: translateY(34px) scale(.5); animation: spLetter .55s cubic-bezier(.34, 1.8, .5, 1) forwards; animation-delay: calc(1.77s + var(--i) * .075s); }
+      .sp-star { position: absolute; left: calc(50% - 9px); top: calc(50% - 9px); width: 18px; height: 18px; opacity: 0; animation: spStar .9s cubic-bezier(.2, .8, .3, 1) forwards; animation-delay: calc(2.10s + var(--i) * .05s); }
       .sp-star path { fill: #FFD43B; }
+      /* mini-pub : trois « plans » qui claquent avant le logo */
+      .sp-cut { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 14px; opacity: 0; z-index: 2;
+        animation: spCut .22s cubic-bezier(.2, .8, .3, 1) forwards, spCutOut .12s 1.02s linear forwards; animation-delay: var(--t), 1.02s; }
+      .sp-cut b { display: inline-block; animation: spWord .45s cubic-bezier(.3, 1.7, .5, 1) both; animation-delay: var(--t); font: 700 72px/1 'Fredoka Variable', 'Fredoka', ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', system-ui, sans-serif; color: #fff; letter-spacing: 1px; text-shadow: 0 6px 0 rgba(0, 0, 0, .16); transform: rotate(-4deg); }
+      .sp-cut svg { width: 96px; height: 96px; filter: drop-shadow(0 8px 0 rgba(0, 0, 0, .14)); animation: spIcon .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: var(--t); }
+      .sp-cut::before { content: ''; position: absolute; inset: -20%; background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .09) 0 10deg, transparent 10deg 20deg); animation: spRays 2s linear infinite; z-index: -1; }
+      .sp-c1 { background: #FF8A1F; } .sp-c2 { background: #1FBF75; } .sp-c3 { background: #8B5CF6; }
+      .sp-c2 b { transform: rotate(3deg); }
+      .sp-flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 3; pointer-events: none; animation: spFlash .42s 1.02s ease-out; }
+      .sp-tag { font: 700 17px/1.2 'Nunito Variable', 'Nunito', ui-rounded, system-ui, sans-serif; color: #fff; background: rgba(8, 20, 70, .22); padding: 8px 16px; border-radius: 999px; opacity: 0; transform: translateY(12px); animation: spTag .5s 2.25s cubic-bezier(.3, 1.4, .5, 1) forwards; }
+      .sp-hint { position: absolute; bottom: calc(26px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: rgba(255, 255, 255, .8); font: 700 13px/1 system-ui, sans-serif; opacity: 0; transition: opacity .3s; z-index: 4; }
+      .sp-muted .sp-hint { opacity: 1; }
+      @keyframes spCut { from { opacity: 0; transform: scale(1.35); } to { opacity: 1; transform: scale(1); } }
+      @keyframes spCutOut { to { opacity: 0; visibility: hidden; } }
+      @keyframes spWord { from { transform: scale(2.2) rotate(-12deg); opacity: 0; } to { opacity: 1; } }
+      @keyframes spIcon { from { transform: scale(0) rotate(-30deg); } to { transform: none; } }
+      @keyframes spRays { to { transform: rotate(20deg); } }
+      @keyframes spFlash { 0% { opacity: .85; } 100% { opacity: 0; } }
+      @keyframes spTag { to { opacity: 1; transform: none; } }
       #splash.out { animation: spOut .6s cubic-bezier(.7, 0, .25, 1) forwards; }
       #splash.out .sp-in { animation: spZoom .6s cubic-bezier(.5, 0, .3, 1) forwards; }
       @keyframes spDisc { to { transform: scale(1); } }
@@ -40,11 +59,15 @@
       @keyframes spStar { 0% { opacity: 0; transform: translate(0, 0) scale(.2) rotate(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.1) rotate(160deg); } }
       @keyframes spOut { from { clip-path: circle(150% at 50% 42%); } to { clip-path: circle(0% at 50% 42%); } }
       @keyframes spZoom { to { transform: scale(1.25); opacity: 0; } }
-      @media (prefers-reduced-motion: reduce) { #splash *, #splash.out { animation-duration: .01s !important; animation-delay: 0s !important; } }
+      @media (prefers-reduced-motion: reduce) { #splash *, #splash.out { animation-duration: .01s !important; animation-delay: 0s !important; } .sp-cut { display: none; } }
     </style>
   </head>
   <body>
     <div id="splash" aria-hidden="true">
+      <div class="sp-cut sp-c1" style="--t:.05s"><svg viewBox="0 0 64 64"><path d="M6 14 Q18 8 31 15 V55 Q18 48 6 54Z" fill="#fff"/><path d="M58 14 Q46 8 33 15 V55 Q46 48 58 54Z" fill="#FFE2C6"/><path d="M12 24 h12 M12 31 h12 M40 24 h12 M40 31 h12" stroke="#FF8A1F" stroke-width="3" stroke-linecap="round"/></svg><b id="sp-w1">Révise</b></div>
+      <div class="sp-cut sp-c2" style="--t:.38s"><svg viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="12" fill="#fff"/><circle cx="22" cy="22" r="5" fill="#1FBF75"/><circle cx="42" cy="22" r="5" fill="#1FBF75"/><circle cx="32" cy="32" r="5" fill="#1FBF75"/><circle cx="22" cy="42" r="5" fill="#1FBF75"/><circle cx="42" cy="42" r="5" fill="#1FBF75"/></svg><b id="sp-w2">Joue</b></div>
+      <div class="sp-cut sp-c3" style="--t:.71s"><svg viewBox="0 0 64 64"><path d="M18 8 H46 V26 Q46 40 32 40 Q18 40 18 26Z" fill="#FFD43B"/><path d="M18 14 H8 Q8 28 20 30 M46 14 H56 Q56 28 44 30" stroke="#FFD43B" stroke-width="4" fill="none"/><rect x="28" y="40" width="8" height="10" fill="#FFD43B"/><rect x="18" y="50" width="28" height="7" rx="2" fill="#fff"/><path d="M32 15 l2.4 5 5.4 .6 -4 3.6 1.2 5.3 -5 -2.8 -5 2.8 1.2 -5.3 -4 -3.6 5.4 -.6z" fill="#fff"/></svg><b id="sp-w3">Gagne</b></div>
+      <span class="sp-flash"></span>
       <div class="sp-in">
         <div class="sp-logo">
           <span class="sp-ring"></span><span class="sp-ring b"></span><span class="sp-disc"></span>
@@ -61,8 +84,66 @@
           </svg>
         </div>
         <div class="sp-word"><span style="--i:0">P</span><span style="--i:1">i</span><span style="--i:2">n</span><span style="--i:3">g</span><span style="--i:4">o</span></div>
+        <div class="sp-tag" id="sp-tag">Tes révisions, en mode jeu</div>
       </div>
+      <div class="sp-hint">Touche l'écran pour le son 🔊</div>
     </div>
+    <script>
+      /* Intro « mini-pub » : textes selon la langue + bruitages synthétisés (Web Audio, aucun fichier).
+         Le son ne joue que si l'appli a le son activé ; si le navigateur bloque le son avant un geste,
+         le premier toucher l'active et la suite de l'intro est sonorisée. */
+      (function () {
+        var sp = document.getElementById('splash');
+        if (!sp || document.documentElement.classList.contains('nosplash')) return;
+        var st = {}; try { st = JSON.parse(localStorage.getItem('pingo:v1')) || {}; } catch (e) {}
+        if (st.lang === 'dz') {
+          document.getElementById('sp-w1').textContent = 'A9ra'; document.getElementById('sp-w2').textContent = 'Il3ab';
+          document.getElementById('sp-w3').textContent = 'Irba7'; document.getElementById('sp-tag').textContent = 'Drousek, b tari9a mta3 l3ab';
+        }
+        window.__pingoSplashEnd = 3500;
+        if (st.sound === false || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        var ctx; try { ctx = new AC(); } catch (e) { return; }
+        var t0 = performance.now(), master = ctx.createGain(); master.gain.value = .55; master.connect(ctx.destination);
+        var noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        function env(g, at, a, peak, dec) { g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(peak, at + a); g.gain.exponentialRampToValueAtTime(0.0001, at + a + dec); }
+        function tone(at, type, f0, f1, dur, vol) {
+          var o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, at);
+          if (f1) o.frequency.exponentialRampToValueAtTime(f1, at + dur * .9); env(g, at, .005, vol, dur); o.connect(g); g.connect(master); o.start(at); o.stop(at + dur + .05);
+        }
+        function noise(at, dur, f0, f1, vol, q) {
+          var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = q || 1.2;
+          f.frequency.setValueAtTime(f0, at); f.frequency.exponentialRampToValueAtTime(f1, at + dur); g.gain.setValueAtTime(0.0001, at);
+          g.gain.exponentialRampToValueAtTime(vol, at + dur * .6); g.gain.exponentialRampToValueAtTime(0.0001, at + dur); s.connect(f); f.connect(g); g.connect(master); s.start(at); s.stop(at + dur + .02);
+        }
+        var boom = function (at, f) { tone(at, 'sine', f || 150, 42, .38, .9); noise(at, .06, 3000, 1200, .35, .7); };
+        var C = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        // [instant en s, son] calé sur les animations CSS
+        var cues = [
+          [.02, function (at) { noise(at, .22, 300, 2600, .25); }], [.05, function (at) { boom(at, 160); tone(at, 'square', 261.6, 0, .16, .05); }],
+          [.35, function (at) { noise(at, .2, 400, 3000, .22); }], [.38, function (at) { boom(at, 180); tone(at, 'square', 329.6, 0, .16, .05); }],
+          [.68, function (at) { noise(at, .2, 500, 3400, .22); }], [.71, function (at) { boom(at, 200); tone(at, 'square', 392, 0, .16, .05); }],
+          [1.0, function (at) { noise(at, .5, 5000, 300, .3, .6); tone(at, 'sine', 90, 40, .6, .7); }],
+          [1.13, function (at) { tone(at, 'sine', 220, 660, .22, .55); }],
+          [1.38, function (at) { tone(at, 'triangle', 300, 900, .14, .5); }]
+        ];
+        C.forEach(function (f, k) { cues.push([1.77 + k * .075, function (at) { tone(at, 'triangle', f, 0, .3, .5); tone(at, 'sine', f * 2, 0, .14, .1); }]); });
+        [2093, 2637, 3136, 4186].forEach(function (f, k) { cues.push([2.12 + k * .06, function (at) { tone(at, 'sine', f, 0, .5, .09); }]); });
+        cues.push([2.12, function (at) { [261.6, 329.6, 392, 523.25].forEach(function (f) { tone(at, 'sawtooth', f, 0, 1.1, .06); tone(at, 'sine', f / 2, 0, 1.2, .2); }); }]);
+        cues.push([3.35, function (at) { noise(at, .45, 200, 4000, .4); }]);
+        var played = false;
+        function play() {
+          if (played || ctx.state !== 'running') return; played = true; sp.classList.remove('sp-muted');
+          var el = (performance.now() - t0) / 1000, base = ctx.currentTime;
+          cues.forEach(function (c) { if (c[0] >= el - .05) c[1](base + Math.max(0, c[0] - el)); });
+        }
+        try { ctx.resume().then(play, function () {}); } catch (e) {}
+        setTimeout(function () { if (!played) sp.classList.add('sp-muted'); }, 250);
+        sp.addEventListener('pointerdown', function () { try { ctx.resume().then(play); } catch (e) {} }, { once: true });
+        window.__pingoSplashAudio = ctx;
+      })();
+    </script>
     <div id="app"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -150,6 +150,10 @@ a { color: var(--primary); font-weight: 800; }
 .avatar { display: block; border-radius: 50%; flex: none; }
 .builder { display: grid; gap: 14px; }
 .builder-preview { display: grid; place-items: center; padding: 6px; }
+.gender-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gender-opt { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 10px; border-radius: 16px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 800; font-size: 1rem; transition: transform .12s, border-color .15s, background .15s; }
+.gender-opt.on { border-color: var(--blue, #2F6BFF); background: color-mix(in srgb, var(--blue, #2F6BFF) 10%, var(--surface)); color: var(--blue, #2F6BFF); }
+.gender-opt:active { transform: translateY(2px); border-bottom-width: 2px; }
 .builder-preview .avatar { box-shadow: 0 0 0 6px var(--surface), 0 14px 30px -14px rgba(19, 33, 74, .6); }
 .chips { display: flex; gap: 8px; }
 .chip-tab { flex: none; border: 2px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 14px; font-weight: 800; color: var(--ink-2); }
@@ -1393,6 +1397,8 @@ a { color: var(--primary); font-weight: 800; }
 @keyframes dot { 0%, 100% { opacity: .3; transform: none; } 50% { opacity: 1; transform: translateY(-3px); } }
 .ia-err { flex: none; margin: 4px 0; font-size: .9rem; }
 .ia-clear { flex: none; align-self: center; border: 0; background: none; color: var(--ink-2); font-weight: 800; font-size: .82rem; padding: 2px 8px 6px; }
+.ia-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; border: 2px solid var(--line, #dfe5f5); background: var(--card, #fff); color: var(--blue, #3B6CF6); font: inherit; font-weight: 800; font-size: .85rem; padding: 7px 12px; border-radius: 999px; }
+.ia-more:active { transform: translateY(1px); }
 .ia-bar { flex: none; display: flex; align-items: flex-end; gap: 6px; padding-top: 6px; }
 .ia-cam { cursor: pointer; color: var(--primary); }
 .ia-input { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; background: var(--surface); border: 2px solid var(--line); border-radius: 22px; padding: 4px 6px 4px 14px; }

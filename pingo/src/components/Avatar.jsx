@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { Icon } from './ui.jsx';
 import { sfx } from '../sfx.js';
+import { t } from '../i18n.js';
 
 /* Avatar humain, style plat et arrondi. Champs : k peau · h coiffure · hc couleur des cheveux · e yeux · m bouche
    o tenue · c couleur de la tenue · x accessoire · b fond · fr cadre · t titre. Les valeurs en texte de h, hc, o, x, b, fr, t
@@ -11,8 +12,13 @@ export const SKINS = ['#FFE0C7', '#F6C9A0', '#E4AA82', '#C68A5E', '#9E6640', '#6
 export const HAIR_COLORS = ['#2B1D16', '#5A3825', '#8F5B33', '#C2562B', '#E6B656', '#A9B0BD'];
 export const SHOP_HAIR_COLORS = { rose: '#FF6FAE', bleu: '#4D8BFF', violet: '#9B5DE5', vert: '#22C38E' };
 const SCARVES = ['#2B3A67', '#7A2E4E', '#1F7A6B', '#6B4A3A', '#D98FA9', '#8C93A6'];
-export const HAIRS = [['court', 'Court'], ['meche', 'Mèche'], ['rase', 'Rasé'], ['boucles', 'Boucles'], ['afro', 'Afro'], ['long', 'Long'], ['queue', 'Queue de cheval'], ['chignon', 'Chignon'], ['hijab', 'Hijab']];
-export const OUTFITS = [['tshirt', 'T-shirt'], ['chemise', 'Chemise'], ['pull', 'Pull']];
+export const HAIRS = [['court', 'Court'], ['meche', 'Mèche'], ['rase', 'Rasé'], ['boucles', 'Boucles'], ['afro', 'Afro'], ['long', 'Long'], ['carre', 'Carré'], ['queue', 'Queue de cheval'], ['chignon', 'Chignon'], ['hijab', 'Hijab']];
+export const OUTFITS = [['tshirt', 'T-shirt'], ['chemise', 'Chemise'], ['pull', 'Pull'], ['claudine', 'Col rond']];
+/* genre : 'g' garçon, 'f' fille. Les anciens avatars sans genre sont devinés d'après la coiffure. */
+export const GENDERS = [['g', 'Garçon'], ['f', 'Fille']];
+const FEM_HAIR = ['long', 'carre', 'queue', 'chignon', 'hijab', 'couettes', 'tresses'];
+export const genderOf = (a) => (a && (a.g === 'f' || a.g === 'g') ? a.g : a && FEM_HAIR.includes(a.h) ? 'f' : 'g');
+const HAIR_ORDER = { f: ['long', 'carre', 'queue', 'chignon', 'hijab', 'boucles', 'afro', 'meche', 'court', 'rase'], g: ['court', 'meche', 'rase', 'boucles', 'afro', 'long', 'carre', 'queue', 'chignon', 'hijab'] };
 export const EYES = ['Ronds', 'Brillants', 'Joyeux', 'Clin d\'œil'];
 export const MOUTHS = ['Sourire', 'Rire', 'Mignon', 'Surpris'];
 export const ACCS = [
@@ -25,7 +31,8 @@ export function TitlePill({ av, t }) {
   const k = t || (av && av.t);
   return k && TITLES[k] ? <span class={'title-pill t-' + k}>{TITLES[k]}</span> : null;
 }
-export const DEFAULT_AVATAR = { k: 1, h: 'court', hc: 0, e: 1, m: 0, o: 'tshirt', c: 0, x: 'none', b: 0 };
+export const DEFAULT_AVATAR = { g: 'g', k: 1, h: 'court', hc: 0, e: 1, m: 0, o: 'tshirt', c: 0, x: 'none', b: 0 };
+export const DEFAULT_GIRL = { ...DEFAULT_AVATAR, g: 'f', h: 'long', o: 'claudine', c: 7 };
 
 /* objets de la boutique (slot → valeur) : dessinés ici, prix et possession viennent du serveur */
 export const SHOP_BGS = {
@@ -73,6 +80,7 @@ function hair(h, col, scarf) {
       return [`<ellipse cx="60" cy="47" rx="37" ry="34" fill="${col}"/>${bumps}`, p('M33 54 Q34 33 60 32 Q86 33 87 54 Q80 42 60 41 Q40 42 33 54Z')];
     }
     case 'long': return [p('M29 58 Q27 22 60 22 Q93 22 91 58 L95 104 Q78 110 60 107 Q42 110 25 104Z'), p(PART)];
+    case 'carre': return [p('M27 60 Q25 21 60 21 Q95 21 93 60 L94 86 Q88 91 81 87 L39 87 Q32 91 26 86Z'), p('M31 58 Q29 24 60 23 Q91 24 89 58 Q88 47 84 45 Q72 48 60 45 Q48 48 36 45 Q32 47 31 58Z')];
     case 'queue': return [p('M83 34 Q106 38 101 70 Q99 88 90 98 Q94 76 85 56Z') + `<circle cx="85" cy="37" r="4.5" fill="#FF4D8D"/>`, p(SLICK)];
     case 'chignon': return [`<circle cx="60" cy="21" r="12" fill="${col}"/><path d="M50 29 q10 -5 20 0" stroke="#FF4D8D" stroke-width="3.5" fill="none" stroke-linecap="round"/>`, p(SLICK)];
     case 'hijab': return [`<path d="M22 66 Q20 16 60 16 Q100 16 98 66 Q100 96 88 112 L32 112 Q20 96 22 66Z" fill="${scarf}"/>`, ''];
@@ -94,6 +102,7 @@ function outfit(o, col) {
   const body = (c) => `<path d="${BODY}" fill="${c}"/>`;
   switch (o) {
     case 'chemise': return body(col) + `<path d="M46 93.5 L60 104 L52 111 L42 98Z M74 93.5 L60 104 L68 111 L78 98Z" fill="#fff"/><circle cx="60" cy="109" r="1.7" fill="${dark}"/><circle cx="60" cy="116" r="1.7" fill="${dark}"/>`;
+    case 'claudine': return body(col) + `<path d="M60 99 Q55 94 47 93.5 Q42 103 52 105 Q59 105 60 99Z M60 99 Q65 94 73 93.5 Q78 103 68 105 Q61 105 60 99Z" fill="#fff" stroke="${dark}" stroke-width="1.2" stroke-linejoin="round"/><circle cx="60" cy="111" r="1.7" fill="${dark}"/><circle cx="60" cy="117" r="1.7" fill="${dark}"/>`;
     case 'pull': return body(col) + `<path d="M46 95 Q60 106 74 95" stroke="${light}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M23 107 h74 l1 6 h-76z" fill="${light}" opacity=".85"/>`;
     case 'hoodie': return body(col) + `<path d="M40 97 Q60 114 80 97 Q78 89 70 89 Q60 99 50 89 Q42 89 40 97Z" fill="${dark}"/><path d="M55 102 v11 M65 102 v11" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="60" cy="113" r="5.5" fill="${ink}"/><ellipse cx="60" cy="114.5" rx="3.3" ry="3.6" fill="#fff"/><path d="M58.6 112.6 h2.8 l-1.4 1.8z" fill="#FF9A2E"/>`;
     case 'maillot': return body('#D90F25') + `<path d="M49 95 L60 106 L71 95" stroke="#fff" stroke-width="3.5" fill="none" stroke-linejoin="round"/><path d="M27 104 l6 -5 M93 104 l-6 -5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="60" y="119" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="11" fill="#fff">10</text>`;
@@ -112,6 +121,7 @@ export function avatarSVG(av) {
   const hc = hairCss(a.hc), brow = shade(hc.startsWith('#') ? hc : '#2B1D16', 0.75);
   const scarf = SHOP_HAIR_COLORS[a.hc] || SCARVES[a.hc] || SCARVES[0];
   const L = 49, R = 71, ey = 60, my = 77;
+  const girl = genderOf(a) === 'f';
   let s = '';
   // fond
   const g = SHOP_BGS[a.b];
@@ -135,7 +145,7 @@ export function avatarSVG(av) {
   s += `<ellipse cx="60" cy="58" rx="27" ry="29" fill="${skin}"/>`;
   if (a.h !== 'hijab') s += hf;
   // visage
-  s += `<ellipse cx="41" cy="71" rx="5.5" ry="3.5" fill="#FF7F98" opacity=".4"/><ellipse cx="79" cy="71" rx="5.5" ry="3.5" fill="#FF7F98" opacity=".4"/>`;
+  s += `<ellipse cx="41" cy="71" rx="5.5" ry="3.5" fill="#FF7F98" opacity="${girl ? 0.55 : 0.4}"/><ellipse cx="79" cy="71" rx="5.5" ry="3.5" fill="#FF7F98" opacity="${girl ? 0.55 : 0.4}"/>`;
   const happy = a.e === 2;
   s += `<path d="M${L - 6} ${ey - (happy ? 9 : 10)} q6 -${happy ? 4 : 3} 12 0 M${R - 6} ${ey - (happy ? 9 : 10)} q6 -${happy ? 4 : 3} 12 0" stroke="${brow}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   const big = (x) => `<ellipse cx="${x}" cy="${ey}" rx="5.4" ry="6.3" fill="#fff"/><circle cx="${x + 0.6}" cy="${ey + 0.8}" r="3.6" fill="${ink}"/><circle cx="${x + 2}" cy="${ey - 1}" r="1.3" fill="#fff"/>`;
@@ -143,10 +153,19 @@ export function avatarSVG(av) {
   if (a.e === 1) s += big(L) + big(R);
   if (a.e === 2) s += `<path d="M${L - 5} ${ey + 2} q5 -7 10 0 M${R - 5} ${ey + 2} q5 -7 10 0" stroke="${ink}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
   if (a.e === 3) s += big(L) + `<path d="M${R - 5} ${ey + 1} q5 -5 10 0" stroke="${ink}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+ // cils (fille) : deux petits traits au coin extérieur de chaque œil ouvert
+  if (girl) {
+    const lash = (x, side, y0) => `<path d="M${x + side * 4.6} ${y0 + 1.4} l${side * 3.2} -2.6 M${x + side * 2.4} ${y0 - 0.4} l${side * 2.2} -3.2" stroke="${ink}" stroke-width="1.9" fill="none" stroke-linecap="round"/>`;
+    const open = a.e === 0 ? ey - 3.2 : a.e === 1 || a.e === 3 ? ey - 5.6 : null;
+    if (open !== null) s += lash(L, -1, open) + (a.e !== 3 ? lash(R, 1, open) : '');
+    if (a.e === 2) s += lash(L, -1, ey - 2) + lash(R, 1, ey - 2);
+    if (a.e === 3) s += lash(R, 1, ey - 1);
+  }
   s += `<path d="M57.5 68.5 q2.5 2.5 5 0" stroke="${skinD}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-  if (a.m === 0) s += `<path d="M53 ${my - 1} q7 7 14 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  const lip = girl ? '#C93E63' : ink;
+  if (a.m === 0) s += `<path d="M53 ${my - 1} q7 7 14 0" stroke="${lip}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   if (a.m === 1) s += `<path d="M51.5 ${my - 2} q8.5 13 17 0z" fill="${ink}"/><path d="M55.5 ${my + 3.4} q4.5 3.4 9 0" fill="#FF6B81"/>`;
-  if (a.m === 2) s += `<path d="M54 ${my - 1} q3 3.5 6 0 q3 3.5 6 0" stroke="${ink}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+ if (a.m === 2) s += `<path d="M54 ${my - 1} q3 3.5 6 0 q3 3.5 6 0" stroke="${lip}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
   if (a.m === 3) s += `<ellipse cx="60" cy="${my}" rx="3.6" ry="4.6" fill="${ink}"/>`;
   // hijab : l'avant encadre le visage
   if (a.h === 'hijab') s += `<path fill-rule="evenodd" d="M22 66 Q20 16 60 16 Q100 16 98 66 Q100 96 88 112 L32 112 Q20 96 22 66Z M37.5 60 a22.5 25.5 0 1 0 45 0 a22.5 25.5 0 1 0 -45 0Z" fill="${scarf}"/><path d="M36 74 Q40 96 60 100 M84 74 Q80 96 60 100" stroke="${shade(scarf, 0.8)}" stroke-width="2" fill="none" opacity=".6"/>`;
@@ -197,8 +216,19 @@ export function AvatarBuilder({ value, onChange, level = 1, shop, onShop }) {
   const [tab, setTab] = useState('h');
   const av = { ...DEFAULT_AVATAR, ...value, photo: undefined };
   const set = (k, v) => { sfx.tap(); onChange({ ...av, [k]: v }); };
+  const gender = genderOf(av);
+  const setGender = (g) => {
+    if (g === gender && av.g) return;
+    sfx.tap();
+    const n = { ...av, g };
+    // coiffure et tenue par défaut du genre choisi, si celles d'avant n'y correspondent pas
+    if ((g === 'f') !== FEM_HAIR.includes(av.h)) n.h = g === 'f' ? 'long' : 'court';
+    if (g === 'f' && av.o === 'tshirt') n.o = 'claudine';
+    if (g === 'g' && av.o === 'claudine') n.o = 'tshirt';
+    onChange(n);
+  };
   let opts = [];
-  if (tab === 'h') opts = HAIRS.map(([k, n]) => ({ v: k, n, prev: { ...av, h: k, x: 'none' } }));
+  if (tab === 'h') opts = HAIR_ORDER[gender].map((k) => HAIRS.find((h) => h[0] === k)).map(([k, n]) => ({ v: k, n, prev: { ...av, h: k, x: 'none' } }));
   if (tab === 'hc') opts = HAIR_COLORS.map((c, i) => ({ v: i, color: c }));
   if (tab === 'k') opts = SKINS.map((c, i) => ({ v: i, color: c }));
   if (tab === 'c') opts = COLORS.map((c, i) => ({ v: i, color: c }));
@@ -217,6 +247,13 @@ export function AvatarBuilder({ value, onChange, level = 1, shop, onShop }) {
   return (
     <div class="builder">
       <div class="builder-preview"><Avatar av={av} size={132} class="pop" key={JSON.stringify(av)} /></div>
+      <div class="gender-pick" role="radiogroup" aria-label="Genre">
+        {GENDERS.map(([g, n]) => (
+          <button type="button" role="radio" aria-checked={gender === g} class={'gender-opt' + (gender === g ? ' on' : '')} onClick={() => setGender(g)}>
+            <Avatar av={{ ...(g === 'f' ? DEFAULT_GIRL : DEFAULT_AVATAR), k: av.k, hc: typeof av.hc === 'number' ? av.hc : 0, b: 0 }} size={34} />{t(n)}
+          </button>
+        ))}
+      </div>
       <div class="chips scroll-x" role="tablist">
         {TABS.filter(([k]) => k !== 'fr' || shop).map(([k, n]) => <button type="button" role="tab" aria-selected={tab === k} class={'chip-tab' + (tab === k ? ' on' : '')} onClick={() => setTab(k)}>{n}</button>)}
       </div>

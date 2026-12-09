@@ -94,7 +94,8 @@ export function IaChat({ exam: exam0, prefill, onClose, embedded }) {
     put(k, [...hist, { r: 'm', t: '' }]);
     setText(''); setErr(''); setBusy(true); sfx.tap();
     const image = img; setImg(null);
-    let out = '';
+    let out = '', finished = false;
+    const cut = () => put(k, [...hist, { r: 'm', t: out, cut: true }]);
     try {
       const res = await api.ia(s.token, exam, hist.map((m) => ({ r: m.r, t: m.t })), image && { mime: image.mime, data: image.data }, { lang: lang(), key: gkey });
       if ((res.headers.get('content-type') || '').includes('application/json')) {
@@ -114,12 +115,13 @@ export function IaChat({ exam: exam0, prefill, onClose, embedded }) {
           const ev = JSON.parse(line);
           if (ev.t) { out += ev.t; put(k, [...hist, { r: 'm', t: out }]); }
           if (ev.error) throw new Error(ev.error);
-          if (ev.done && ev.player) setState({ player: ev.player });
+          if (ev.done) { finished = true; if (ev.player) setState({ player: ev.player }); if (ev.cut) cut(); }
         }
       }
+      if (!finished) cut();
       sfx.ok();
     } catch (e) {
-      if (out) put(k, [...hist, { r: 'm', t: out }]);
+      if (out) cut();
       else { put(k, msgs); setText(q); setImg(image); }
       if (e.player) setState({ player: e.player });
       setErr(ERR[e.message] || 'Pas de connexion internet.');
@@ -161,6 +163,11 @@ export function IaChat({ exam: exam0, prefill, onClose, embedded }) {
             <div class="ia-bub">
               {m.img && <img src={m.img} alt="Photo envoyée" />}
               {m.r === 'm' ? (m.t ? <div dangerouslySetInnerHTML={{ __html: rich(m.t) }} /> : <span class="ia-dots"><i /><i /><i /></span>) : <p>{m.t}</p>}
+              {m.cut && i === msgs.length - 1 && !busy && (
+                <button type="button" class="ia-more" onClick={() => ask(lang() === 'dz' ? 'Kammel' : 'Continue')}>
+                  {lang() === 'dz' ? 'El jaweb t9as — Kammel' : 'Réponse coupée — Continuer'} <Icon name="send" size={14} />
+                </button>
+              )}
             </div>
           </div>
         ))}

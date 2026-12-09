@@ -87,15 +87,27 @@ Deno.serve(async (req) => {
     if (img && i === msgs.length - 1) parts.unshift({ inline_data: { mime_type: img.mime, data: img.data } });
     return { role: m.r === 'u' ? 'user' : 'model', parts };
   });
-  const g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:streamGenerateContent?alt=sse`, {
+  const sys = { parts: [{ text: systemPrompt(me.name, me.level, String(body.exam || ''), all, body.lang === 'dz' ? 'dz' : 'fr') }] };
+  const call = (c: unknown[]) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:streamGenerateContent?alt=sse`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt(me.name, me.level, String(body.exam || ''), all, body.lang === 'dz' ? 'dz' : 'fr') }] },
-      contents,
-      generationConfig: { temperature: 0.5, maxOutputTokens: 1400 }
-    })
+    body: JSON.stringify({ systemInstruction: sys, contents: c, generationConfig: { temperature: 0.5, maxOutputTokens: 4096 } })
   }).catch(() => null);
+  // Gemini répond souvent 503 (« high demand ») ou 429 aux heures chargées : on réessaie 3 fois avec une petite attente.
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  async function ask(c: unknown[]) {
+    let res: Response | null = null;
+    for (let i = 0; i < 4; i++) {
+      if (i) await wait(500 * 2 ** i);
+      res = await call(c);
+      if (res && res.ok) return res;
+      if (res && res.status !== 429 && res.status < 500) return res;
+      if (res && res.status === 429 && own) return res;
+      await res?.body?.cancel().catch(() => {});
+    }
+    return res;
+  }
+  const g = await ask(contents);
   if (!g || !g.ok || !g.body) {
     await refund();
     const detail = g ? (await g.text().catch(() => '')).slice(0, 300) : 'network';
@@ -105,31 +117,79 @@ Deno.serve(async (req) => {
     return json({ error: 'ai_down' });
   }
 
+  // Quand Gemini reprend une réponse coupée, il répète souvent les derniers mots : on retire ce chevauchement.
+  function overlap(tail: string, next: string) {
+    const lead = next.length - next.trimStart().length;
+    const n = next.slice(lead);
+    for (let k = Math.min(tail.length, n.length, 120); k >= 2; k--) if (tail.endsWith(n.slice(0, k))) return lead + k;
+    return 0;
+  }
+
+  // Lit un flux SSE de Gemini, envoie chaque morceau au client, et renvoie la raison de fin (STOP = réponse complète).
+  // tail = texte déjà envoyé (pour une suite) : le début de la suite est retenu jusqu'à 80 caractères pour enlever la répétition.
+  async function pump(res: Response, send0: (o: unknown) => void, tail = '') {
+    const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+    let buf = '', text = '', fin = '';
+    let head: string | null = tail ? '' : null;
+    const flush = () => {
+      if (head === null) return;
+      const cut = overlap(tail, head);
+      const rest = head.slice(cut);
+      head = null;
+      if (rest) { text += rest; send0({ t: rest }); }
+    };
+    const send = (o: { t: string }) => {
+      if (head !== null) { head += o.t; if (head.length >= 80) flush(); return; }
+      text += o.t; send0(o);
+    };
+    const line = (l: string) => {
+      l = l.trim();
+      if (!l.startsWith('data:')) return;
+      try {
+        const ev = JSON.parse(l.slice(5));
+        const c = ev.candidates?.[0];
+        const t = (c?.content?.parts || []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || '').join('');
+        if (t) send({ t });
+        if (c?.finishReason) fin = c.finishReason;
+        if (ev.error) { fin = 'ERROR'; console.warn('gemini flux', ev.error.code, String(ev.error.status || '')); }
+      } catch { /* morceau incomplet */ }
+    };
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += value;
+        let k;
+        while ((k = buf.indexOf('\n')) >= 0) { line(buf.slice(0, k)); buf = buf.slice(k + 1); }
+      }
+      line(buf);
+    } catch (e) { console.warn('coupure', String(e).slice(0, 200)); }
+    flush();
+    return { text, fin };
+  }
+
   const enc = new TextEncoder();
   const stream = new ReadableStream({
     async start(ctrl) {
       const send = (o: unknown) => ctrl.enqueue(enc.encode(JSON.stringify(o) + '\n'));
-      const reader = g.body!.pipeThrough(new TextDecoderStream()).getReader();
-      let buf = '', got = 0;
-      try {
-        for (;;) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buf += value;
-          let k;
-          while ((k = buf.indexOf('\n')) >= 0) {
-            const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1);
-            if (!line.startsWith('data:')) continue;
-            try {
-              const ev = JSON.parse(line.slice(5));
-              const t = (ev.candidates?.[0]?.content?.parts || []).map((p: { text?: string }) => p.text || '').join('');
-              if (t) { got += t.length; send({ t }); }
-            } catch { /* morceau incomplet */ }
-          }
-        }
-      } catch { /* coupure */ }
-      if (!got) { await refund(); send({ error: 'empty' }); }
-      else send({ done: true, player: { ...(me!.player as object) } });
+      let { text: out, fin } = await pump(g, send);
+      // Réponse coupée (erreur 503 en plein flux, limite de longueur…) : on demande la suite, 3 fois au plus.
+      const whole = () => fin === 'STOP' || fin === 'SAFETY' || fin === 'PROHIBITED_CONTENT';
+      for (let i = 0; i < 3 && out && !whole(); i++) {
+        console.warn('suite', fin || 'coupure', out.length);
+        const more = await ask([...contents, { role: 'model', parts: [{ text: out }] },
+          { role: 'user', parts: [{ text: 'Ta réponse a été coupée. Continue exactement là où elle s\'arrête (même mot, même langue), sans rien répéter ni t\'excuser.' }] }]);
+        if (!more || !more.ok || !more.body) break;
+        const r = await pump(more, send, out.slice(-200));
+        out += r.text; fin = r.fin;
+      }
+      if (!out) { await refund(); send({ error: 'empty' }); }
+      else if (!whole()) {
+        // Toujours incomplète : la question est remboursée et l'appli propose « Kammel » (continuer).
+        console.warn('reste coupee', fin || 'coupure', out.length);
+        await refund();
+        send({ done: true, cut: true, player: { ...(me!.player as object), ...(own ? {} : { ai: (me!.player as { ai: number }).ai + 1 }) } });
+      } else send({ done: true, player: { ...(me!.player as object) } });
       ctrl.close();
     }
   });

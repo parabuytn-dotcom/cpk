@@ -37,7 +37,7 @@ const DZ = {
   'Il connaît tous tes cours et peut aussi t\'aider sur le reste. Tu peux même envoyer une photo d\'un exercice.': 'Ya3ref drousek lkol w ynajjem y3awnek fi ay 7aja. Tnajjem zeda tab3athlou taswira mta3 exercice.',
   'Ma clé Gemini': 'El clé Gemini mte3i', 'Questions illimitées avec ta clé': 'As2la bla 7sab b el clé mte3ek',
   /* boutique et duels */
-  'Duels': 'Duels', 'Nouveau duel': 'Duel jdid', 'Accessoires': 'Accessoires', 'Bonus': 'Bonus', 'Acheter': 'Echri', 'Équiper': 'Elbes', 'Équipé': 'Lébsou', 'Possédé': 'Mte3ek'
+  'Duels': 'Duels', 'Nouveau duel': 'Duel jdid', 'Accessoires': 'Accessoires', 'Bonus': 'Bonus', 'Acheter': 'Echri', 'Équiper': 'Elbes', 'Équipé': 'Lébsou', 'Possédé': 'Mte3ek', 'Garçon': 'Weld', 'Fille': 'Bnaya'
 };
 
 export function t(fr) {
