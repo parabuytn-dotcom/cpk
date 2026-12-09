@@ -2,7 +2,8 @@
 // Reçoit { token, exam, messages: [{ r: 'u' | 'm', t }], image?: { mime, data } } et répond en flux NDJSON :
 //   {"t":"…"} pour chaque morceau de texte, puis {"done":true,"player":{…}} (ou {"error":"…"}).
 // Chaque question coûte 1 crédit IA (rendu si Gemini échoue avant d'avoir répondu).
-// Clé Gemini : secret GEMINI_API_KEY, sinon pingo.config 'gemini_key' (lue par pingo_ai_key, réservée au service). GEMINI_MODEL facultatif.
+// Clé Gemini : celle de l'élève s'il en a mis une (body.key), sinon le secret GEMINI_API_KEY, sinon pingo.config 'gemini_key'
+// (lue par pingo_ai_key, réservée au service). GEMINI_MODEL facultatif. body.lang = 'dz' : l'élève utilise l'appli en derja.
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -28,7 +29,7 @@ async function getCourses() {
   return courses || {};
 }
 
-function systemPrompt(name: string, level: number, exam: string, all: Record<string, Course>) {
+function systemPrompt(name: string, level: number, exam: string, all: Record<string, Course>, lang: string) {
   const list = Object.entries(all).map(([id, c]) => `- ${c.title} (${id})`).join('\n');
   const focus = all[exam];
   const text = focus ? focus.text : Object.values(all).map((c) => c.text).join('\n\n');
@@ -37,7 +38,8 @@ function systemPrompt(name: string, level: number, exam: string, all: Record<str
 ${focus ? `L'élève révise en ce moment : ${focus.title}.` : 'L\'élève n\'a pas choisi de matière précise.'}
 
 Règles :
-- Réponds dans la langue de l'élève : français par défaut ; s'il écrit en derja tunisienne ou en arabe, réponds de la même façon, simplement.
+- Réponds dans la langue de l'élève : français par défaut ; s'il écrit en arabe, réponds en arabe.
+- DERJA : si l'élève écrit en derja tunisienne, réponds ET explique en derja tunisienne, avec le même alphabet que lui. En lettres latines, écris comme les jeunes Tunisiens (3 = ع, 7 = ح, 9 = ق, 5 = خ, 8 = غ ; ex. « chnowa », « 5ater », « barcha », « fhemt ? »). Garde en français (ou en arabe pour les cours d'arabe) les mots clés et les définitions du cours, car c'est ce qu'il faut écrire au devoir : par exemple « el **phagocytose** hiya ki el globule blanc yebla3 el microbe ».${lang === 'dz' ? "\n- Cet élève utilise l'appli en derja : par défaut, explique en derja tunisienne en lettres latines (sauf s'il écrit clairement en français ou en arabe)." : ''}
 - Appuie-toi d'abord sur le COURS ci-dessous : reprends son vocabulaire et ses définitions, c'est ce qui est attendu au devoir. Si l'élève pose une question sur une autre matière ou hors du cours, réponds quand même, juste et simplement, et dis en une phrase que ce n'est pas dans son cours.
 - Sois court et clair : 3 à 8 lignes, sauf si l'élève demande plus de détails. Donne un exemple quand ça aide. Ton encourageant, jamais moqueur.
 - Exercice : explique la méthode étape par étape. S'il demande directement la réponse, donne-la avec l'explication.
@@ -57,15 +59,27 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   const body = await req.json().catch(() => null);
   if (!body || typeof body.token !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.token)) return json({ error: 'bad_token' }, 400);
-  const KEY = await geminiKey();
+  // Clé Gemini personnelle de l'élève (facultative) : jamais enregistrée côté serveur, et la question ne coûte pas de crédit.
+  const own = typeof body.key === 'string' && /^[A-Za-z0-9_\-]{30,80}$/.test(body.key) ? body.key : '';
+  const KEY = own || await geminiKey();
   if (!KEY) return json({ error: 'not_configured' });
   const msgs = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
   if (!msgs.length || msgs[msgs.length - 1].r !== 'u') return json({ error: 'bad_input' }, 400);
   const img = body.image && typeof body.image.data === 'string' && /^image\/(jpeg|png|webp)$/.test(body.image.mime) && body.image.data.length < 1_500_000 ? body.image : null;
 
-  const { data: me, error } = await sb.rpc('pingo_ai_take', { p_token: body.token });
-  if (error) return json({ error: 'server' }, 500);
-  if (!me || me.error) return json({ error: me?.error || 'server', player: me?.player });
+  let me: { id?: string; name: string; level: number; player?: unknown; error?: string } | null = null;
+  if (own) {
+    const { data, error } = await sb.rpc('pingo_me', { p_token: body.token });
+    if (error) return json({ error: 'server' }, 500);
+    if (!data || data.error || !data.player) return json({ error: data?.error || 'bad_token' });
+    me = { name: data.player.name, level: data.player.level, player: data.player };
+  } else {
+    const { data, error } = await sb.rpc('pingo_ai_take', { p_token: body.token });
+    if (error) return json({ error: 'server' }, 500);
+    if (!data || data.error) return json({ error: data?.error || 'server', player: data?.player });
+    me = data;
+  }
+  const refund = () => (own ? null : sb.rpc('pingo_ai_refund', { p_player: me!.id }));
 
   const all = await getCourses();
   const contents = msgs.map((m: { r: string; t: string }, i: number) => {
@@ -77,15 +91,17 @@ Deno.serve(async (req) => {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt(me.name, me.level, String(body.exam || ''), all) }] },
+      systemInstruction: { parts: [{ text: systemPrompt(me.name, me.level, String(body.exam || ''), all, body.lang === 'dz' ? 'dz' : 'fr') }] },
       contents,
       generationConfig: { temperature: 0.5, maxOutputTokens: 1400 }
     })
   }).catch(() => null);
   if (!g || !g.ok || !g.body) {
-    await sb.rpc('pingo_ai_refund', { p_player: me.id });
+    await refund();
     const detail = g ? (await g.text().catch(() => '')).slice(0, 300) : 'network';
-    console.error('gemini', g?.status, detail);
+    console.error('gemini', g?.status, own ? 'cle perso' : '', detail);
+    if (own && g && (g.status === 400 || g.status === 401 || g.status === 403)) return json({ error: 'bad_key' });
+    if (own && g && g.status === 429) return json({ error: 'key_quota' });
     return json({ error: 'ai_down' });
   }
 
@@ -112,8 +128,8 @@ Deno.serve(async (req) => {
           }
         }
       } catch { /* coupure */ }
-      if (!got) { await sb.rpc('pingo_ai_refund', { p_player: me.id }); send({ error: 'empty' }); }
-      else send({ done: true, player: { ...me.player } });
+      if (!got) { await refund(); send({ error: 'empty' }); }
+      else send({ done: true, player: { ...(me!.player as object) } });
       ctrl.close();
     }
   });

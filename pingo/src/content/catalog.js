@@ -5,6 +5,7 @@ import * as infoDs1 from './info-ds1.js';
 import * as svtDs1 from './svt-ds1.js';
 import * as technoDs1 from './techno-ds1.js';
 import * as arDs1 from './ar-ds1.js';
+import * as frDs1 from './fr-ds1.js';
 
 export const subjects = [
   { id: 'svt', name: 'SVT', icon: 'leaf', color: '#1FBF75', dark: '#139A5C' },
@@ -23,7 +24,7 @@ export const exams = [
   { id: 'pc-dc1', updated: '2026-11-12T08:38', subject: 'physique', name: 'Devoir de contrôle 1', short: 'DC1', chapters: 'Électrisation · La matière · Le courant électrique', data: pcDc1 },
   { id: 'pc-ds1', subject: 'physique', name: 'Devoir de synthèse 1', short: 'DS1', soon: true },
   { id: 'fr-dc1', updated: '2026-11-15T11:40', subject: 'francais', name: 'Devoir de contrôle 1', short: 'DC1', chapters: 'Langue : subordonnées de temps · imparfait et passé simple', data: frDc1 },
-  { id: 'fr-ds1', subject: 'francais', name: 'Devoir de synthèse 1', short: 'DS1', soon: true },
+  { id: 'fr-ds1', updated: '2026-12-09T12:00', subject: 'francais', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'Lecture (train de banlieue, Major Thompson, L\'alpage) · Expansions du nom · Nominalisation · Description', data: frDs1 },
   { id: 'info-ds1', updated: '2026-12-01T22:05', subject: 'info', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'ESP32 et MicroPython : LED, boucles, bouton, conditions', data: infoDs1 },
   { id: 'svt-ds1', updated: '2026-12-06T10:27', subject: 'svt', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'Tout le DC1 · Inflammation · Immunité spécifique · Vaccin et sérum · Géologie', data: svtDs1 },
   { id: 'techno-ds1', updated: '2026-12-06T13:31', subject: 'techno', name: 'Devoir de synthèse 1', short: 'DS1', chapters: 'Analyse fonctionnelle · Dessin d\'ensemble · Graphes de montage · Dessin de définition', data: technoDs1 },

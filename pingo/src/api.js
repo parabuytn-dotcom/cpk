@@ -20,9 +20,9 @@ async function fn(name, body) {
 }
 
 export const api = {
-  ia: (token, exam, messages, image) => fetch(`${SUPABASE_URL}/functions/v1/pingo-ia`, {
+  ia: (token, exam, messages, image, extra = {}) => fetch(`${SUPABASE_URL}/functions/v1/pingo-ia`, {
     method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, exam, messages, image: image || undefined })
+    body: JSON.stringify({ token, exam, messages, image: image || undefined, lang: extra.lang, key: extra.key || undefined })
   }),
   joker: (token) => rpc('pingo_joker', { p_token: token }),
   chest: (token) => rpc('pingo_chest', { p_token: token }),
