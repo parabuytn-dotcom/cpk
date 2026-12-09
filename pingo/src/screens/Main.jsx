@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { t, LANGS, setLang } from '../i18n.js';
 import { Btn, Icon, Bar, Sheet, Stars, starsFor, isStandalone, isIOS, confetti } from '../components/ui.jsx';
 import { Penguin, Coach } from '../components/Penguin.jsx';
 import { Avatar, AvatarBuilder, DEFAULT_AVATAR, TitlePill } from '../components/Avatar.jsx';
@@ -72,7 +73,7 @@ export function Home() {
   const nextL = current && allLessons(last).find((l) => l.id === current);
   const prog = examProgress(last, s.results);
   const hour = new Date().getHours();
-  const hello = hour < 5 ? 'Encore debout' : hour < 12 ? 'Bonjour' : hour < 18 ? 'Salut' : 'Bonsoir';
+  const hello = t(hour < 5 ? 'Encore debout' : hour < 12 ? 'Bonjour' : hour < 18 ? 'Salut' : 'Bonsoir');
   return (
     <div class="screen">
       <header class="home-head">
@@ -87,12 +88,12 @@ export function Home() {
       <section class="resume" style={{ '--c': getSubject(last.subject).color, '--cd': getSubject(last.subject).dark }}>
         <div class="resume-txt">
           <small>{getSubject(last.subject).name} · {last.short}</small>
-          <h2>{nextL ? nextL.title : 'Tout est terminé !'}</h2>
+          <h2>{nextL ? nextL.title : t('Tout est terminé !')}</h2>
           <Bar value={prog} color="#fff" />
-          <small>{prog} % du devoir</small>
+          <small>{prog} % {t('du devoir')}</small>
         </div>
         <Penguin mood={prog === 100 ? 'happy' : 'idle'} size={84} />
-        <Btn kind="white" class="wide" onClick={() => (nextL ? go(`l/${last.id}/${nextL.id}`) : go('e/' + last.id))}>{nextL ? (prog ? 'Continuer' : 'Commencer') : 'Revoir le parcours'}<Icon name="play" size={16} /></Btn>
+        <Btn kind="white" class="wide" onClick={() => (nextL ? go(`l/${last.id}/${nextL.id}`) : go('e/' + last.id))}>{nextL ? t(prog ? 'Continuer' : 'Commencer') : t('Revoir le parcours')}<Icon name="play" size={16} /></Btn>
       </section>
 
       <QuickRow />
@@ -102,7 +103,7 @@ export function Home() {
         <PushCard compact onDismiss={() => markSeen('push-dismissed')} />
       )}
 
-      <h3 class="sec-title">Choisis ta matière</h3>
+      <h3 class="sec-title">{t('Choisis ta matière')}</h3>
       <div class="subjects">
         {subjectsByUpdate().map((sub, i) => {
           const n = examsOf(sub.id).filter((e) => !e.soon).length;
@@ -110,7 +111,7 @@ export function Home() {
             <button type="button" class={'subject' + (n ? '' : ' soon')} style={{ '--c': sub.color, '--cd': sub.dark, animationDelay: i * 0.04 + 's' }}
               onClick={() => { sfx.tap(); go('s/' + sub.id); }}>
               <span class="subject-ic"><Icon name={sub.icon} size={30} /></span>
-              {isFresh(sub.id) && <span class="new-tag">Nouveau</span>}
+              {isFresh(sub.id) && <span class="new-tag">{t('Nouveau')}</span>}
               <b>{sub.name}</b>
               <small>{n ? `${n} devoir${n > 1 ? 's' : ''} prêt${n > 1 ? 's' : ''}` : 'Bientôt'}</small>
             </button>
@@ -315,7 +316,7 @@ export function Profile() {
   };
   return (
     <div class="screen">
-      <header class="page-head"><span class="icon-btn ghost" /><h1>Profil</h1><button type="button" class="icon-btn" onClick={() => { setState({ sound: !s.sound }); }} aria-label={s.sound ? 'Couper le son' : 'Activer le son'}><Icon name={s.sound ? 'sound' : 'mute'} /></button></header>
+      <header class="page-head"><span class="icon-btn ghost" /><h1>{t('Profil')}</h1><button type="button" class="icon-btn" onClick={() => { setState({ sound: !s.sound }); }} aria-label={s.sound ? 'Couper le son' : 'Activer le son'}><Icon name={s.sound ? 'sound' : 'mute'} /></button></header>
       <div class="profile-card">
         <button type="button" class="avatar-edit" onClick={() => go('avatar')} aria-label="Modifier mon avatar">
           <Avatar av={p.avatar} size={120} />
@@ -327,33 +328,37 @@ export function Profile() {
         <div class="lvbar"><Bar value={lv.into / lv.need * 100} color="var(--gold)" /><small>{lv.into}/{lv.need} XP avant le niveau {lv.level + 1}</small></div>
       </div>
       <div class="stats-grid">
-        <div class="st flame"><Icon name="flame" size={26} /><b>{p.streak || 0}</b><small>jours de suite</small></div>
-        <div class="st bolt"><Icon name="bolt" size={26} /><b>{p.xp || 0}</b><small>XP au total</small></div>
-        <div class="st trophy"><Icon name="trophy" size={26} /><b>{s.rank ? '#' + s.rank : '–'}</b><small>au classement</small></div>
-        <div class="st check"><Icon name="check" size={26} /><b>{done}</b><small>leçons finies</small></div>
-        <button type="button" class="st gem" onClick={() => go('shop')}><Icon name="gem" size={26} /><b>{p.gems || 0}</b><small>gemmes</small></button>
-        <button type="button" class="st duel" onClick={() => go('duels')}><Icon name="swords" size={26} /><b>{(p.duels && p.duels.won) || 0}</b><small>duels gagnés</small></button>
-        <button type="button" class="st ia" onClick={() => go('ia')}><Icon name="sparkle" size={26} /><b>{p.ai ?? 0}</b><small>questions IA</small></button>
-        <button type="button" class="st snow" onClick={() => go('shop')}><Icon name="snow" size={26} /><b>{p.freezes || 0}/3</b><small>gels de série</small></button>
+        <div class="st flame"><Icon name="flame" size={26} /><b>{p.streak || 0}</b><small>{t('jours de suite')}</small></div>
+        <div class="st bolt"><Icon name="bolt" size={26} /><b>{p.xp || 0}</b><small>{t('XP au total')}</small></div>
+        <div class="st trophy"><Icon name="trophy" size={26} /><b>{s.rank ? '#' + s.rank : '–'}</b><small>{t('au classement')}</small></div>
+        <div class="st check"><Icon name="check" size={26} /><b>{done}</b><small>{t('leçons finies')}</small></div>
+        <button type="button" class="st gem" onClick={() => go('shop')}><Icon name="gem" size={26} /><b>{p.gems || 0}</b><small>{t('gemmes')}</small></button>
+        <button type="button" class="st duel" onClick={() => go('duels')}><Icon name="swords" size={26} /><b>{(p.duels && p.duels.won) || 0}</b><small>{t('duels gagnés')}</small></button>
+        <button type="button" class="st ia" onClick={() => go('ia')}><Icon name="sparkle" size={26} /><b>{p.ai ?? 0}</b><small>{t('questions IA')}</small></button>
+        <button type="button" class="st snow" onClick={() => go('shop')}><Icon name="snow" size={26} /><b>{p.freezes || 0}/3</b><small>{t('gels de série')}</small></button>
+      </div>
+      <div class="lang-card">
+        <span><Icon name="chat" size={20} />{t('Langue de l\'appli')}</span>
+        <div class="seg">{LANGS.map(([k, n]) => <button type="button" class={(s.lang || 'fr') === k ? 'on' : ''} onClick={() => { sfx.tap(); setLang(k); }}>{n}</button>)}</div>
       </div>
       <div class="menu">
         <button type="button" onClick={() => go('ia')}><Icon name="sparkle" />Pingo IA<span class="menu-gem ia">{p.ai ?? 0} questions</span></button>
-        <button type="button" onClick={() => go('duels')}><Icon name="swords" />Mes duels</button>
+        <button type="button" onClick={() => go('duels')}><Icon name="swords" />{t('Mes duels')}</button>
         <button type="button" onClick={() => go('shop')}><Icon name="bag" />Boutique<span class="menu-gem"><Icon name="gem" size={14} />{p.gems || 0}</span></button>
-        <button type="button" onClick={() => go('avatar')}><Icon name="user" />Modifier mon avatar et mon nom</button>
+        <button type="button" onClick={() => go('avatar')}><Icon name="user" />{t('Modifier mon avatar et mon nom')}</button>
         <button type="button" onClick={() => go('notifs')}><Icon name="bell" />Notifications{s.notifs.unread > 0 && <span class="menu-badge">{s.notifs.unread}</span>}</button>
-        <button type="button" onClick={share}><Icon name="share" />{copied ? 'Lien copié !' : 'Inviter mes potes'}</button>
+        <button type="button" onClick={share}><Icon name="share" />{copied ? t('Lien copié !') : t('Inviter mes potes')}</button>
         <button type="button" onClick={() => setState({ sound: !s.sound })}><Icon name={s.sound ? 'sound' : 'mute'} />Son {s.sound ? 'activé' : 'coupé'}</button>
-        <button type="button" onClick={() => setState({ seen: {} })}><Icon name="sparkle" />Revoir les conseils de Pingo</button>
-        <button type="button" class="danger" onClick={() => setSure(true)}><Icon name="logout" />Se déconnecter</button>
+        <button type="button" onClick={() => setState({ seen: {} })}><Icon name="sparkle" />{t('Revoir les conseils de Pingo')}</button>
+        <button type="button" class="danger" onClick={() => setSure(true)}><Icon name="logout" />{t('Se déconnecter')}</button>
       </div>
       <InstallCard />
       <Sheet open={sure} onClose={() => setSure(false)}>
         <Penguin mood="sad" size={80} />
-        <h2>Se déconnecter ?</h2>
-        <p class="muted">Tu pourras revenir avec ton numéro et ton code secret.</p>
-        <Btn kind="bad" class="wide" onClick={() => { logout(); go('', true); }}>Se déconnecter</Btn>
-        <Btn kind="ghost" class="wide" onClick={() => setSure(false)}>Annuler</Btn>
+        <h2>{t('Se déconnecter ?')}</h2>
+        <p class="muted">{t('Tu pourras revenir avec ton numéro et ton code secret.')}</p>
+        <Btn kind="bad" class="wide" onClick={() => { logout(); go('', true); }}>{t('Se déconnecter')}</Btn>
+        <Btn kind="ghost" class="wide" onClick={() => setSure(false)}>{t('Annuler')}</Btn>
       </Sheet>
     </div>
   );
@@ -391,7 +396,7 @@ export function AvatarEdit() {
 
 export function BottomNav({ active }) {
   const s = useStore();
-  const items = [['', 'home', 'Apprendre'], ['rank', 'trophy', 'Classement'], ['inbox', 'chat', 'Messages'], ['me', 'user', 'Profil']];
+  const items = [['', 'home', t('Apprendre')], ['rank', 'trophy', t('Classement')], ['inbox', 'chat', t('Messages')], ['me', 'user', t('Profil')]];
   const cur = active === 'rank' || active === 'u' ? 'rank' : active === 'me' ? 'me' : active === 'inbox' ? 'inbox' : '';
   return (
     <nav class="bottom-nav">

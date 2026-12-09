@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { t } from '../i18n.js';
 import { Btn, Bar, Icon, Sheet, Stars, starsFor, confetti } from '../components/ui.jsx';
 import { Pingo, Penguin } from '../components/Penguin.jsx';
 import { allWidgets as widgets } from '../widgets/all.js';
@@ -63,7 +64,7 @@ function Qcm({ step, value, setValue, fb, cut, ar }) {
   const opts = useMemo(() => shuffle(step.a), [step]);
   return (
     <div class="step">
-      <span class="step-kind">{ar ? 'اختر الإجابة الصحيحة' : 'Choisis la bonne réponse'}</span>
+      <span class="step-kind">{ar ? 'اختر الإجابة الصحيحة' : t('Choisis la bonne réponse')}</span>
       <h2 class="step-title">{step.q}</h2>
       {step.code && <CodeView code={step.code} />}
       <div class={'opts' + (step.mono ? ' mono' : '')}>
@@ -84,7 +85,7 @@ function Qcm2({ step, value, setValue, fb, ar }) {
   const toggle = (i) => { sfx.tap(); setValue(sel.includes(i) ? sel.filter((x) => x !== i) : [...sel, i]); };
   return (
     <div class="step">
-      <span class="step-kind">{ar ? 'سؤال الفرض · إجابة أو إجابتان صحيحتان' : 'QCM du devoir · une ou deux réponses exactes'}</span>
+      <span class="step-kind">{ar ? 'سؤال الفرض · إجابة أو إجابتان صحيحتان' : t('QCM du devoir · une ou deux réponses exactes')}</span>
       <h2 class="step-title">{step.q}</h2>
       <div class="opts">
         {order.map((i, k) => {
@@ -102,7 +103,7 @@ function Qcm2({ step, value, setValue, fb, ar }) {
 function Tf({ step, value, setValue, fb, ar }) {
   return (
     <div class="step">
-      <span class="step-kind">{ar ? 'صواب أم خطأ؟' : 'Vrai ou faux ?'}</span>
+      <span class="step-kind">{ar ? 'صواب أم خطأ؟' : t('Vrai ou faux ?')}</span>
       <div class="tf-card"><p>{step.q}</p>{step.code && <CodeView code={step.code} />}</div>
       <div class="tf-row">
         {[true, false].map((v) => {
@@ -120,7 +121,7 @@ function Order({ step, value, setValue, fb, ar }) {
   const chosen = value || [];
   return (
     <div class="step">
-      <span class="step-kind">{ar ? 'رتّب' : 'Remets dans l\'ordre'}</span>
+      <span class="step-kind">{ar ? 'رتّب' : t('Remets dans l\'ordre')}</span>
       <h2 class="step-title">{step.q}</h2>
       <div class={'order-slots' + (step.mono ? ' mono' : '')}>
         {step.items.map((_, i) => {
@@ -139,7 +140,7 @@ function Fill({ step, value, setValue, fb }) {
   const parts = step.q.split('___');
   return (
     <div class="step">
-      <span class="step-kind">Écris la bonne forme</span>
+      <span class="step-kind">{t('Écris la bonne forme')}</span>
       {step.hint && <p class="fill-hint">{step.hint}</p>}
       <p class={'fill-q' + (step.code ? ' mono' : '')}>{parts[0]}<span class={'fill-blank' + (fb ? (fb.ok ? ' good' : ' badc') : '')}>{value || '…'}</span>{parts[1]}</p>
       <input class={'field fill-in' + (fb ? (fb.ok ? ' good' : ' badc') : '')} value={value || ''} disabled={!!fb} autoFocus autoCapitalize="none" autoCorrect="off" spellcheck={false}
@@ -153,14 +154,14 @@ function Flash({ step, ar }) {
   const [open, setOpen] = useState(false);
   return (
     <div class="step">
-      <span class="step-kind">{ar ? 'بطاقة للحفظ · المسها لتقلبها' : 'Carte mémo · touche pour retourner'}</span>
+      <span class="step-kind">{ar ? 'بطاقة للحفظ · المسها لتقلبها' : t('Carte mémo · touche pour retourner')}</span>
       <button type="button" class={'flashcard' + (open ? ' open' : '')} onClick={() => { sfx.tap(); setOpen(!open); }}>
         <span class="fc-in">
           <span class="fc-face fc-front"><span class="fc-txt" dangerouslySetInnerHTML={{ __html: step.front }} /></span>
           <span class="fc-face fc-back"><span class="fc-txt" dangerouslySetInnerHTML={{ __html: step.back }} /></span>
         </span>
       </button>
-      <p class="muted center small">{ar ? (open ? 'أعدها في ذهنك ثم واصل.' : 'حاول أن تجيب قبل أن تقلب البطاقة.') : open ? 'Redis-le dans ta tête, puis continue.' : 'Essaie de répondre de tête avant de retourner la carte.'}</p>
+      <p class="muted center small">{ar ? (open ? 'أعدها في ذهنك ثم واصل.' : 'حاول أن تجيب قبل أن تقلب البطاقة.') : open ? t('Redis-le dans ta tête, puis continue.') : t('Essaie de répondre de tête avant de retourner la carte.')}</p>
     </div>
   );
 }
@@ -259,7 +260,7 @@ function Pairs({ step, onComplete, fb, ar }) {
   };
   return (
     <div class="step">
-      <span class="step-kind">{ar ? 'اربط كل عنصر بما يناسبه' : 'Associe les paires'}</span>
+      <span class="step-kind">{ar ? 'اربط كل عنصر بما يناسبه' : t('Associe les paires')}</span>
       <h2 class="step-title">{step.q}</h2>
       <div class="pairs">
         <div class="col">{L.map(([t, i]) => <button type="button" class={'pair' + (done.includes(i) ? ' done' : '') + (sel === i ? ' sel' : '')} disabled={done.includes(i) || !!fb} onClick={() => { sfx.tap(); setSel(i); }}>{t}</button>)}</div>
@@ -280,7 +281,7 @@ function Sort({ step, onComplete, fb, ar }) {
   };
   return (
     <div class="step">
-      <span class="step-kind">{ar ? 'صنّف' : 'Trie'}</span>
+      <span class="step-kind">{ar ? 'صنّف' : t('Trie')}</span>
       <h2 class="step-title">{step.q}</h2>
       <div class="pool">{items.filter(([n]) => !placed[n]).map((it) => <button type="button" class={'chip-btn' + (sel && sel[0] === it[0] ? ' sel' : '')} disabled={!!fb} onClick={() => { sfx.tap(); setSel(it); }}>{it[0]}</button>)}</div>
       <div class="bins">
@@ -446,48 +447,48 @@ export function Lesson({ examId, lessonId }) {
         <button type="button" class="icon-btn ia-btn" onClick={() => setAskIa(iaPrompt())} aria-label="Demander à Pingo IA"><Icon name="sparkle" size={20} /></button>
       </header>
       {canJoker && <button type="button" class="joker-btn" disabled={jokerBusy} onClick={useJoker}><Icon name="half" size={16} />Joker 50/50 <small>×{jokers}</small></button>}
-      {step.retry && <p class="retry-tag">On réessaie celle-là !</p>}
+      {step.retry && <p class="retry-tag">{t('On réessaie celle-là !')}</p>}
       <main class={'l-body slide-in' + (ar ? ' ar' : '')} dir={ar ? 'rtl' : undefined} key={step.key + '-' + idx}>{body}</main>
       <footer class={'l-foot' + (fb ? (fb.ok ? ' ok' : ' bad') : '')}>
         {fb && (
           <div class="fb pop">
             <span class="fb-ic"><Icon name={fb.ok ? 'check' : 'x'} size={26} stroke={3} /></span>
             <div>
-              <b>{fb.ok ? fb.praise : 'Pas tout à fait…'}</b>
-              {!fb.ok && step.t === 'qcm' && <p>Bonne réponse : <b>{step.a[0]}</b></p>}
+              <b>{fb.ok ? t(fb.praise) : t('Pas tout à fait…')}</b>
+              {!fb.ok && step.t === 'qcm' && <p>{t('Bonne réponse : ')}<b>{step.a[0]}</b></p>}
               {!fb.ok && step.t === 'qcm2' && <p>{fb.note === 'half' ? 'Presque ! Il y avait deux réponses exactes : ' : 'Réponse(s) exacte(s) : '}<b>{step.ok.map((i) => step.o[i]).join(' + ')}</b></p>}
-              {!fb.ok && step.t === 'tf' && <p>C'était <b>{step.ok ? 'VRAI' : 'FAUX'}</b>.</p>}
+              {!fb.ok && step.t === 'tf' && <p>{t('C\'était')} <b>{step.ok ? t('VRAI') : t('FAUX')}</b>.</p>}
               {!fb.ok && step.t === 'calc' && <p>Bonne réponse : <b>{fmtSci(step.a)} {step.unit}</b></p>}
               {!fb.ok && step.t === 'fill' && <p>{fb.note === 'accent' ? 'Presque ! Attention à l\'accent : ' : fb.note === 'case' ? 'Presque ! Python fait la différence entre majuscules et minuscules : ' : 'Bonne réponse : '}<b>{step.a[0]}</b></p>}
               {step.e && <p dir="auto">{step.e}</p>}
-              {!fb.ok && !auto && !step.retry && <p class="small">Cette question reviendra à la fin.</p>}
-              {!fb.ok && <button type="button" class="fb-ia" onClick={() => setAskIa(iaPrompt())}><Icon name="sparkle" size={14} />Pas compris ? Demande à Pingo IA</button>}
+              {!fb.ok && !auto && !step.retry && <p class="small">{t('Cette question reviendra à la fin.')}</p>}
+              {!fb.ok && <button type="button" class="fb-ia" onClick={() => setAskIa(iaPrompt())}><Icon name="sparkle" size={14} />{t('Pas compris ? Demande à Pingo IA')}</button>}
             </div>
           </div>
         )}
         {step.t === 'story' && value !== 'done' ? (
-          <Btn kind="ghost" class="wide" onClick={next}>Passer l'histoire</Btn>
+          <Btn kind="ghost" class="wide" onClick={next}>{t('Passer l\'histoire')}</Btn>
         ) : fb || !scored ? (
-          <Btn kind={fb ? (fb.ok ? 'ok' : 'bad') : 'primary'} class="wide" onClick={next}>{idx + 1 < queue.length ? 'Continuer' : 'Terminer'}</Btn>
+          <Btn kind={fb ? (fb.ok ? 'ok' : 'bad') : 'primary'} class="wide" onClick={next}>{idx + 1 < queue.length ? t('Continuer') : t('Terminer')}</Btn>
         ) : auto ? (
-          <Btn kind="primary" class="wide" disabled>{step.t === 'code' ? 'Écris ton code, puis appuie sur Vérifier' : 'Termine l\'exercice'}</Btn>
+          <Btn kind="primary" class="wide" disabled>{step.t === 'code' ? 'Écris ton code, puis appuie sur Vérifier' : t('Termine l\'exercice')}</Btn>
         ) : (
-          <Btn kind="primary" class="wide" disabled={!ready} onClick={check}>Vérifier</Btn>
+          <Btn kind="primary" class="wide" disabled={!ready} onClick={check}>{t('Vérifier')}</Btn>
         )}
       </footer>
       {!s.seen['tour-lesson'] && idx === 0 && (
         <div class="coach"><div class="coach-in">
-          <Pingo say="Lis chaque carte, manipule les animations, puis appuie sur Continuer. Si tu te trompes, la question revient à la fin !" mood="wave" size={70} />
-          <Btn class="sm" onClick={() => markSeen('tour-lesson')}>C'est parti !</Btn>
+          <Pingo say={t('Lis chaque carte, manipule les animations, puis appuie sur Continuer. Si tu te trompes, la question revient à la fin !')} mood="wave" size={70} />
+          <Btn class="sm" onClick={() => markSeen('tour-lesson')}>{t('C\'est parti !')}</Btn>
         </div></div>
       )}
       {askIa !== null && <div class="ia-overlay"><IaChat exam={exam.id} prefill={askIa} embedded onClose={() => setAskIa(null)} /></div>}
       <Sheet open={quit} onClose={() => setQuit(false)}>
         <Penguin mood="sad" size={80} />
-        <h2>Tu pars déjà ?</h2>
-        <p class="muted">Ta progression dans cette leçon sera perdue.</p>
-        <Btn kind="primary" class="wide" onClick={() => setQuit(false)}>Continuer la leçon</Btn>
-        <Btn kind="ghost-bad" class="wide" onClick={exit}>Quitter</Btn>
+        <h2>{t('Tu pars déjà ?')}</h2>
+        <p class="muted">{t('Ta progression dans cette leçon sera perdue.')}</p>
+        <Btn kind="primary" class="wide" onClick={() => setQuit(false)}>{t('Continuer la leçon')}</Btn>
+        <Btn kind="ghost-bad" class="wide" onClick={exit}>{t('Quitter')}</Btn>
       </Sheet>
       {viewer && (viewer.meca ? <Meca3D model={viewer.meca} start={viewer.start} lockModel onClose={() => setViewer(null)} /> : <Viewer3D model={viewer} lockModel onClose={() => setViewer(null)} />)}
     </div>

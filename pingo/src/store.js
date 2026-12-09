@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { api } from './api.js';
 
 const KEY = 'pingo:v1';
-const init = { token: null, player: null, rank: null, results: {}, pending: [], sound: true, seen: {}, lastExam: null, levelUp: null, unreadMsgs: 0, notifs: { items: [], unread: 0, push: true } };
+const init = { token: null, player: null, rank: null, results: {}, pending: [], sound: true, seen: {}, lastExam: null, levelUp: null, unreadMsgs: 0, notifs: { items: [], unread: 0, push: true }, lang: 'fr' };
 
 function load() {
   try { return { ...init, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...init }; }
@@ -40,7 +40,7 @@ export function signIn(token, player) {
 }
 
 export function logout() {
-  setState({ ...init, sound: state.sound, seen: state.seen });
+  setState({ ...init, sound: state.sound, seen: state.seen, lang: state.lang });
 }
 
 export async function refresh() {
