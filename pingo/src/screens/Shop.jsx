@@ -7,7 +7,7 @@ import { api } from '../api.js';
 import { back, go } from '../router.js';
 import { sfx } from '../sfx.js';
 
-const SECTIONS = [['s', 'Personnages'], ['x', 'Accessoires'], ['b', 'Fonds'], ['fr', 'Cadres'], ['t', 'Titres']];
+const SECTIONS = [['o', 'Tenues'], ['h', 'Coiffures'], ['hc', 'Couleurs de cheveux'], ['x', 'Accessoires'], ['b', 'Fonds'], ['fr', 'Cadres'], ['t', 'Titres']];
 /* objets à usage unique (hors gel de série) */
 const BONUS = {
   ia: { icon: 'sparkle', cls: 'ia', desc: (it) => `${it.value} questions de plus à Pingo IA, ton prof particulier qui connaît tous tes cours. Tu peux même lui envoyer la photo d'un exercice.`, have: (p) => `Il te reste ${p.ai ?? 0} question${(p.ai ?? 0) > 1 ? 's' : ''}.` },
@@ -100,7 +100,7 @@ export function Shop() {
         <Avatar av={p.avatar} size={96} />
         <div>
           <b>Dépense tes gemmes</b>
-          <p>Personnages, accessoires, fonds et cadres pour ton avatar.</p>
+          <p>Tenues, coiffures, accessoires, fonds et cadres pour ton avatar.</p>
         </div>
       </div>
 
