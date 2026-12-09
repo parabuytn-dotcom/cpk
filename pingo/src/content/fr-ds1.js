@@ -1,7 +1,8 @@
 /* Français · 1re année secondaire · Devoir de synthèse 1 (cahier de la classe, photos du 09/12/2026)
    Lecture : le train de banlieue · le Major Thompson et le Tour de France · L'alpage (A. Daudet)
    Langue : les expansions du nom · la nominalisation · vocabulaire (suffixe -ard, adjectifs, homonymes de genre)
-   Écrit : la description objective et subjective (Chambord, Paris p. 68)
+   Langue : les verbes attributifs (attribut du sujet, attribut du COD, ex. 1 et 2 p. 58)
+   Écrit : la description objective et subjective (Chambord, Paris p. 68), la rédaction « une scène animée »
    Animations : widgets/francais2.js */
 
 const L = (title, html, extra = {}) => ({ t: 'learn', title, html, ...extra });
@@ -185,6 +186,61 @@ export const units = [
     ]
   },
 
+  /* =================== LANGUE : LES VERBES ATTRIBUTIFS =================== */
+  {
+    id: 'attr', title: 'Les verbes attributifs', sub: 'Langue · attribut du sujet et attribut du COD', color: '#14B8C4', dark: '#0E93A0',
+    lessons: [
+      {
+        id: 'a1', title: 'L\'attribut du sujet', icon: 'tag', desc: 'Être, devenir, rester, sembler… : les verbes d\'état.',
+        steps: [
+          L('Sujet + verbe d\'état + attribut', '<p class="fr-formula"><b>Sujet</b> + <b>verbe d\'état</b> + <b class="g">attribut du sujet</b></p><p>L\'<b>attribut du sujet</b> donne une <b>qualité</b> ou une <b>caractéristique</b> du sujet, <b>par l\'intermédiaire d\'un verbe d\'état</b> (verbe attributif).</p><p><i>Sami <u>est</u> <b class="g">calme</b>.</i> → « calme » dit comment est Sami.</p>', { pingo: 'Astuce : on peut souvent remplacer le verbe d\'état par « = ». Sami = calme.' }),
+          L('Quatre sortes de verbes d\'état', '<p>Chaque verbe d\'état dit <b>quel genre d\'état</b> on donne au sujet. Touche chaque verbe.</p>', { w: 'etat' }),
+          CARD('être ?', 'un <b>état réel</b><br><small>Sami est calme.</small>'),
+          CARD('devenir ?', 'un <b>changement d\'état</b><br><small>Sami devient calme.</small>'),
+          CARD('demeurer, rester ?', 'le <b>maintien dans le même état</b><br><small>Sami reste calme.</small>'),
+          CARD('paraître, sembler, avoir l\'air, passer pour ?', 'un <b>état apparent</b><br><small>Sami semble calme.</small>'),
+          SORT('Quel état exprime le verbe ?', { r: 'État réel', c: 'Changement', m: 'Maintien', a: 'Apparent' }, [['Le ciel est gris.', 'r'], ['La chenille devient papillon.', 'c'], ['Le magasin demeure fermé.', 'm'], ['Il reste silencieux.', 'm'], ['Tu sembles fatigué.', 'a'], ['Elle a l\'air heureuse.', 'a'], ['Il passe pour un génie.', 'a']]),
+          Q('« La mer paraît calme. » Le verbe exprime…', ['Un état apparent', 'Un état réel', 'Un changement d\'état', 'Le maintien dans le même état'], 'Paraître, sembler, avoir l\'air, passer pour : l\'état est apparent.'),
+          Q('« Le village demeure tranquille. » Le verbe exprime…', ['Le maintien dans le même état', 'Un changement d\'état', 'Un état apparent', 'Une action'], 'Demeurer = rester.'),
+          F('« Mon petit frère ___ grand. » (changement d\'état, présent)', ['devient'], 'verbe devenir', 'Devenir exprime un changement d\'état.'),
+          TF('Dans « Le directeur est absent », « absent » est attribut du sujet.', true, 'Sujet « le directeur » + verbe d\'état « est » + attribut « absent ».'),
+          TF('Dans « Le directeur mange une pomme », « une pomme » est attribut du sujet.', false, '« manger » n\'est pas un verbe d\'état : « une pomme » est COD.')
+        ]
+      },
+      {
+        id: 'a2', title: 'La classe de l\'attribut', icon: 'pen', desc: 'Adjectif, infinitif, nom, pronom ou complétive.',
+        steps: [
+          L('Cinq classes grammaticales', '<p>L\'attribut du sujet peut être :</p><ul><li>un <b>adjectif</b> ou un <b>groupe adjectival</b> <small>(attention à l\'<b>accord</b>)</small></li><li>un <b>infinitif</b> : <i>Leur désir est <u>de connaître la vérité</u>.</i></li><li>un <b>nom</b> (commun / propre)</li><li>un <b>pronom</b> : <i>Ces documents sont <u>les miens</u>.</i></li><li>une <b>proposition subordonnée conjonctive complétive</b> : verbe + <b>que</b> + sujet + verbe</li></ul><p>Touche chaque classe.</p>', { w: 'attrclasse' }),
+          L('L\'accord de l\'adjectif attribut', '<p>L\'adjectif attribut <b>s\'accorde en genre et en nombre avec le sujet</b>.</p><table class="fr-tbl"><tr><td>Le garçon est <b>attentif</b>.</td><td>La fille est <b>attentive</b>.</td></tr><tr><td>Les garçons sont <b>attentifs</b>.</td><td>Les filles sont <b>attentives</b>.</td></tr></table><p>Dans la complétive, <b>que</b> est une <b>conjonction de subordination</b> (ce n\'est pas un pronom relatif : il ne remplace aucun nom).</p>'),
+          PAIRS('Associe chaque phrase à la classe de son attribut', [['Leur désir est de connaître la vérité.', 'Infinitif'], ['Ces documents sont les miens.', 'Pronom'], ['Mon père est médecin.', 'Nom'], ['La route semble très dangereuse.', 'Groupe adjectival'], ['Mon souhait est que tu réussisses.', 'Complétive']]),
+          Q('« Ces documents sont les miens. » L\'attribut est…', ['Un pronom (possessif)', 'Un adjectif', 'Un nom propre', 'Un infinitif'], '« les miens » remplace « mes documents ».'),
+          Q('« L\'essentiel est que tu sois là. » L\'attribut est…', ['Une subordonnée conjonctive complétive', 'Une subordonnée relative', 'Un infinitif', 'Un groupe adjectival'], 'verbe + que + sujet + verbe ; « que » est une conjonction de subordination.'),
+          Q('Dans la complétive, « que » est…', ['Une conjonction de subordination', 'Un pronom relatif', 'Un adverbe', 'Un COD'], 'Il relie la subordonnée au verbe sans remplacer de nom.'),
+          F('« Mes sœurs sont devenues (grand) ___. »', ['grandes'], 'accord avec « mes sœurs »', 'Féminin pluriel : grandes.'),
+          F('« Cette histoire paraît (vrai) ___. »', ['vraie'], 'accord avec « cette histoire »', 'Féminin singulier : vraie.'),
+          TF('« Partir est mon rêve » et « Mon rêve est de partir » : « de partir » est un infinitif attribut.', true, 'L\'infinitif « (de) partir » est attribut du sujet « mon rêve ».')
+        ]
+      },
+      {
+        id: 'a3', title: 'L\'attribut du COD', icon: 'target', desc: 'On a jugé l\'accusé coupable.',
+        steps: [
+          L('Sujet + verbe + COD + attribut du COD', '<p class="fr-formula"><b>Sujet</b> + <b>verbe</b> + <b class="b">COD</b> + <b class="g">attribut du COD</b></p><p>L\'<b>attribut du COD</b> donne une qualité ou une caractéristique <b>au COD</b> (et non au sujet). Il peut être un <b>adjectif</b> ou un <b>nom</b>.</p><p>Si le COD est un <b>pronom</b>, il se place avant le verbe :</p><p class="fr-formula"><b>Sujet</b> + <b class="b">COD (pronom)</b> + <b>verbe</b> + <b class="g">attribut du COD</b></p><p>Touche <b>Pronom</b> pour voir le COD se déplacer.</p>', { w: 'attrcod' }),
+          L('Les verbes qui l\'introduisent', '<ul><li><b>Verbes de jugement</b> : juger, estimer, trouver, croire, déclarer, dire, sentir</li><li><b>Verbes de transformation</b> : faire, rendre</li><li><b>Verbes de désignation</b> : nommer, élire, appeler, surnommer</li></ul><table class="fr-tbl"><tr><td>Son succès <b>l\'</b>a rendu <b class="g">fou</b>.</td><td>transformation · adjectif</td></tr><tr><td>Le juge <b>l\'</b>a déclaré <b class="g">reçu</b>.</td><td>jugement · adjectif</td></tr><tr><td>On a surnommé notre gardien de but <b class="g">le tigre</b>.</td><td>désignation · nom</td></tr></table>'),
+          L('Attribut du COD ou épithète ?', '<p>Remplace le COD par un pronom :</p><ul><li><i>J\'ai trouvé ce film <b>passionnant</b>.</i> → <i>Je <b>l\'</b>ai trouvé passionnant.</i> L\'adjectif <b>reste</b> : <b class="g">attribut du COD</b>.</li><li><i>J\'ai vu un film <b>passionnant</b>.</i> → <i>Je <b>l\'</b>ai vu.</i> L\'adjectif <b>part avec le nom</b> : <b class="r">épithète</b>.</li></ul>', { pingo: 'Si l\'adjectif reste après le pronom, c\'est un attribut du COD.' }),
+          SORT('Quel verbe ?', { j: 'Jugement', t: 'Transformation', d: 'Désignation' }, [['juger', 'j'], ['estimer', 'j'], ['trouver', 'j'], ['déclarer', 'j'], ['rendre', 't'], ['faire', 't'], ['nommer', 'd'], ['élire', 'd'], ['appeler', 'd']]),
+          Q('« Les élèves ont élu Sarra déléguée. » L\'attribut du COD est…', ['déléguée', 'Sarra', 'les élèves', 'ont élu'], '« Sarra » est COD (élu qui ?), « déléguée » est son attribut.'),
+          Q('« On a jugé l\'accusé coupable. » « coupable » est…', ['Attribut du COD (adjectif)', 'Attribut du sujet', 'Épithète', 'COD'], 'Il qualifie l\'accusé (COD) par le verbe de jugement « juger ».'),
+          Q('Dans « Son succès l\'a rendu fou », le COD est…', ['l\' (pronom)', 'fou', 'son succès', 'rendu'], 'Le pronom COD se place avant le verbe.'),
+          Q('« J\'ai acheté une robe rouge. » « rouge » est…', ['Épithète', 'Attribut du COD', 'Attribut du sujet', 'Apposition'], 'Je l\'ai achetée : « rouge » part avec le nom → épithète.'),
+          F('Remplace le COD par un pronom : « Le jury a déclaré le candidat admis. » → Le jury ___ a déclaré admis.', ['l\'', 'l’', 'l'], 'pronom COD', 'Le jury l\'a déclaré admis.'),
+          TF('L\'attribut du COD peut être un nom.', true, 'On a surnommé notre gardien de but « le tigre ».'),
+          TF('« rendre » est un verbe de désignation.', false, 'Rendre et faire sont des verbes de transformation.')
+        ]
+      },
+      { id: 'a4', title: 'Défi : les verbes attributifs', icon: 'trophy', boss: true, desc: 'Attribut du sujet, classes, attribut du COD.', from: ['a1', 'a2', 'a3'], bank: 'att', n: 10 }
+    ]
+  },
+
   /* =================== ÉCRIT : LA DESCRIPTION =================== */
   {
     id: 'ecrit', title: 'La description', sub: 'Écrit · objective ou subjective', color: '#1FBF75', dark: '#139A5C',
@@ -215,7 +271,23 @@ export const units = [
           TF('Le vocabulaire péjoratif donne une image négative.', true, 'Mélioratif (+) / péjoratif (−).')
         ]
       },
-      { id: 'd3', title: 'Défi : la description', icon: 'trophy', boss: true, desc: 'Objective, subjective et marques de l\'auteur.', from: ['d1', 'd2'], bank: 'des', n: 8 }
+      {
+        id: 'd3', title: 'Décrire une scène animée', icon: 'camera', desc: 'Le sujet de rédaction et sa proposition corrigée.',
+        steps: [
+          L('Le sujet', '<p class="fr-sujet">Lors d\'un séjour en France, vous avez assisté à une scène de vie quotidienne animée (un marché, une place, une fête ou une promenade). <b>Racontez</b> et <b>décrivez</b> cette scène en mettant en valeur <b>l\'atmosphère</b> et <b>vos impressions</b>.</p><p>Ce qu\'il faut comprendre :</p><ul><li><b>Racontez et décrivez</b> : un petit récit (ton arrivée, ce qui se passe) <b>et</b> une description.</li><li><b>Vous avez assisté</b> : tu écris à la <b>1re personne</b> (« je »), au passé.</li><li><b>L\'atmosphère et vos impressions</b> : une description <b class="r">subjective</b>, avec les sens et les sentiments.</li></ul>'),
+          L('La proposition de rédaction', '<p>Lis le texte, puis touche un outil pour le voir dans le texte. Touche <b>Plan</b> pour voir comment il est organisé.</p>', { w: 'redac' }),
+          L('La méthode en 3 parties', '<ul><li><b>Introduction</b> : les circonstances (où ? quand ?) et la première impression. <small>« Dès mon arrivée au cœur de la ville, un spectacle fascinant… »</small></li><li><b>Développement</b> : la description organisée avec des <b>indicateurs de lieu</b> (sur la place, plus loin, près de…) et de <b>temps</b> (au fil des minutes…), en utilisant <b>les cinq sens</b>.</li><li><b>Conclusion</b> : le <b>sentiment final</b>. <small>« J\'ai ressenti un profond sentiment d\'émerveillement… »</small></li></ul><p><b>Les temps</b> : l\'<b>imparfait</b> pour décrire (<i>les passants flânaient</i>), le <b>passé composé</b> ou le <b>passé simple</b> pour les actions ponctuelles (<i>un spectacle s\'est offert à mes yeux</i>).</p>'),
+          { t: 'order', q: 'Remets les débuts de paragraphe dans l\'ordre du texte', items: ['Dès mon arrivée au cœur de la ville…', 'Plus loin, un marché coloré…', 'Au fil des minutes, l\'animation gagnait…'] },
+          SORT('Quel sens ?', { v: 'La vue', o: 'L\'ouïe', d: 'L\'odorat' }, [['un marché coloré', 'v'], ['les façades baignées de lumière', 'v'], ['le bruit léger des conversations', 'o'], ['une voix joviale', 'o'], ['des mélodies entraînantes', 'o'], ['l\'arôme du café chaud', 'd']]),
+          Q('« Plus loin », « près d\'une fontaine », « au cœur de la ville » sont des…', ['Indicateurs de lieu', 'Indicateurs de temps', 'Verbes de perception', 'Adjectifs épithètes'], 'Ils organisent la description dans l\'espace.'),
+          Q('« Les étals formaient une véritable mosaïque de saveurs et de couleurs » est…', ['Une métaphore', 'Une comparaison', 'Un néologisme', 'Une description objective'], 'Pas d\'outil de comparaison : c\'est une métaphore.'),
+          Q('« Les façades semblaient veiller sur cette effervescence joyeuse » : les façades sont présentées comme des personnes. C\'est…', ['Une personnification', 'Une comparaison', 'Une hyperbole', 'Un refrain'], 'Veiller est une action humaine.'),
+          Q('Pourquoi « les passants flânaient » est-il à l\'imparfait ?', ['C\'est l\'imparfait de description', 'C\'est une action ponctuelle', 'C\'est un ordre', 'C\'est un fait futur'], 'L\'imparfait sert à décrire le décor et les habitudes.'),
+          TF('La proposition de rédaction est une description objective.', false, 'Elle montre l\'atmosphère et les impressions : elle est subjective.'),
+          TF('« souriants et chaleureux » est une apposition au nom « marchands ».', true, 'Ce groupe adjectival est détaché par des virgules.')
+        ]
+      },
+      { id: 'd4', title: 'Défi : la description', icon: 'trophy', boss: true, desc: 'Objective, subjective, marques de l\'auteur et rédaction.', from: ['d1', 'd2', 'd3'], bank: 'des', n: 10 }
     ]
   },
 
@@ -224,7 +296,7 @@ export const units = [
     id: 'final', title: 'Le jour J', sub: 'Tout le cours du DS1', color: '#FF8A1F', dark: '#E06D00',
     lessons: [
       {
-        id: 'x1', title: 'Révision express', icon: 'bolt', bonus: true, free: true, desc: '12 fiches flash pour tout revoir en 5 minutes.',
+        id: 'x1', title: 'Révision express', icon: 'bolt', bonus: true, free: true, desc: '15 fiches flash pour tout revoir en 5 minutes.',
         steps: [
           CARD('Les 4 expansions du nom ?', 'adjectif <b>épithète</b> · <b>complément du nom</b> · <b>subordonnée relative</b> · <b>apposition</b>'),
           CARD('Complément du nom = ?', 'préposition (<b>à, de, pour, par, sans</b>) + nom ou infinitif<br><small>une machine à coudre · le train de banlieue</small>'),
@@ -235,12 +307,15 @@ export const units = [
           CARD('Les 5 sens → adjectifs ?', 'visuel · auditif · olfactif · gustatif · tactile'),
           CARD('un voile / une voile · un moule / une moule ?', 'un voile = foulard · une voile = toile du bateau<br>un moule = à gâteau · une moule = fruit de mer'),
           CARD('Suffixe -ard ?', 'Souvent péjoratif : banlieusard, chauffard, clochard, mouchard, grognard, taulard, charognard'),
+          CARD('Les verbes d\'état ?', 'être (état réel) · devenir (changement) · rester, demeurer (maintien) · paraître, sembler, avoir l\'air, passer pour (état apparent)'),
+          CARD('Classes de l\'attribut du sujet ?', 'adjectif / groupe adjectival (accord !) · infinitif · nom · pronom · complétive (que + sujet + verbe)'),
+          CARD('Attribut du COD ?', 'Sujet + verbe + COD + attribut<br><small>On a jugé l\'accusé <b>coupable</b> · On l\'a jugé coupable</small><br>jugement · transformation (faire, rendre) · désignation (nommer, élire, appeler)'),
           CARD('Objective ou subjective ?', 'Objective : neutre, sans sentiments ni jugement<br>Subjective : impression personnelle, marques de l\'auteur'),
           CARD('Le train de banlieue : idées clés ?', 'Routine et monotonie · critique des relations humaines · image caricaturale · comparaison (bouclier), refrain, néologisme « mornitude »'),
           CARD('L\'alpage : idée clé ?', 'Image valorisante de la vie pastorale : simple, libre, paisible et heureuse')
         ]
       },
-      { id: 'z1', title: 'Le grand défi du DS1', icon: 'crown', boss: true, final: true, desc: '15 questions sur tout le cours. Vise 3 étoiles !', from: ['l1', 'l2', 'l3', 'l4', 'e1', 'e2', 'e3', 'n1', 'n2', 'n3', 'd1', 'd2'], bank: 'all', n: 15, sort: true }
+      { id: 'z1', title: 'Le grand défi du DS1', icon: 'crown', boss: true, final: true, desc: '15 questions sur tout le cours. Vise 3 étoiles !', from: ['l1', 'l2', 'l3', 'l4', 'e1', 'e2', 'e3', 'n1', 'n2', 'n3', 'a1', 'a2', 'a3', 'd1', 'd2', 'd3'], bank: 'all', n: 15, sort: true }
     ]
   }
 ];
@@ -268,6 +343,21 @@ export const bank = [
   ['voc', 'Le sens du toucher est le sens…', ['tactile', 'visuel', 'olfactif', 'auditif']],
   ['voc', '« Les Mémoires » (au pluriel) désignent…', ['Une autobiographie', 'Un projet de recherche', 'Le souvenir', 'Une manière de vivre']],
   ['voc', 'La déchirure concerne…', ['Le muscle', 'Un sentiment', 'Un pays', 'Les fils électriques']],
+  ['att', 'Dans « Le ciel devient gris », le verbe exprime…', ['Un changement d\'état', 'Un état réel', 'Un état apparent', 'Le maintien dans le même état']],
+  ['att', '« avoir l\'air » exprime…', ['Un état apparent', 'Un changement d\'état', 'Un état réel', 'Une action']],
+  ['att', 'Lequel n\'est PAS un verbe d\'état ?', ['courir', 'sembler', 'demeurer', 'devenir']],
+  ['att', '« Ma plus grande joie est de vous voir. » L\'attribut est…', ['Un infinitif', 'Un pronom', 'Un nom propre', 'Une complétive']],
+  ['att', '« Le vainqueur est Ahmed. » L\'attribut est…', ['Un nom propre', 'Un adjectif', 'Un pronom', 'Un infinitif']],
+  ['att', '« Ces livres sont les tiens. » L\'attribut est…', ['Un pronom', 'Un nom commun', 'Un adjectif', 'Un infinitif']],
+  ['att', 'L\'adjectif attribut du sujet s\'accorde avec…', ['Le sujet', 'Le verbe', 'Le COD', 'Le complément du nom']],
+  ['att', '« On a nommé Youssef capitaine. » « capitaine » est…', ['Attribut du COD', 'Attribut du sujet', 'COD', 'Épithète']],
+  ['att', '« faire » et « rendre » sont des verbes de…', ['Transformation', 'Jugement', 'Désignation', 'Perception']],
+  ['att', '« Je trouve cet exercice facile. » Le verbe « trouver » est ici un verbe de…', ['Jugement', 'Transformation', 'Désignation', 'Mouvement']],
+  ['att', 'Avec un pronom COD, l\'ordre devient…', ['Sujet + COD + verbe + attribut', 'Sujet + verbe + attribut + COD', 'COD + sujet + attribut + verbe', 'Sujet + attribut + verbe + COD']],
+  ['des', 'Dans la rédaction, « Dès mon arrivée » et « Au fil des minutes » sont des…', ['Indicateurs de temps', 'Indicateurs de lieu', 'Métaphores', 'Appositions']],
+  ['des', '« l\'arôme du café chaud » fait appel à…', ['L\'odorat', 'L\'ouïe', 'Le toucher', 'La vue']],
+  ['des', 'Pour décrire le décor au passé, on utilise surtout…', ['L\'imparfait', 'Le futur', 'L\'impératif', 'Le conditionnel']],
+  ['des', 'Le sujet demande de mettre en valeur « vos impressions » : la description sera…', ['Subjective', 'Objective', 'Scientifique', 'Argumentative']],
   ['des', 'Une description qui donne la localisation, l\'organisation et les éléments d\'un lieu sert à…', ['Informer', 'Raconter une histoire', 'Donner un ordre', 'Argumenter']],
   ['des', '« brillant, néon, rouge, rayonnant » forment le champ lexical de…', ['La luminosité', 'La tristesse', 'La campagne', 'La surprise']],
   ['des', 'Le lexique mélioratif donne une image…', ['Positive', 'Négative', 'Neutre', 'Scientifique']],
